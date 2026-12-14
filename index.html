@@ -1,10 +1,15 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark">
+<html lang="es" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" id="metaThemeColor" content="#0B172A" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Expedientes Judiciales — Ñiquen Sandoval</title>
   <meta name="description" content="Sistema editorial y gestión cinética de expedientes judiciales — Estudio Jurídico Ñiquen Sandoval." />
+  <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,29 +25,32 @@
   <link rel="stylesheet" href="css/welcome.css" />
   <link rel="stylesheet" href="css/workspace.css" />
   <link rel="stylesheet" href="css/modals.css" />
+  <link rel="stylesheet" href="css/android.css" />
 </head>
 <body>
   <div class="scroll-progress-bar" id="scrollProgressBar" aria-hidden="true"></div>
-
-  <div class="kinetic-curtain" id="kineticCurtain" aria-hidden="true">
-    <div class="kinetic-curtain-inner">
-      <span class="kinetic-curtain-index">Ñiquen Sandoval</span>
-      <div class="kinetic-curtain-badge">
-        <span class="kinetic-curtain-dot" aria-hidden="true"></span>
-        <span id="kineticCurtainLabel">Ñiquen Sandoval</span>
-      </div>
-    </div>
-  </div>
+  <div class="shared-morph-layer" id="sharedMorphLayer" aria-hidden="true"></div>
 
   <!-- =========================================================
-       WELCOME SCREEN — OBSIDIAN ATELIER EDITORIAL STAGE
+       WELCOME SCREEN — CONTINUOUS SCROLLYTELLING STAGE
        ========================================================= -->
   <section class="welcome-screen" id="welcomeScreen" aria-label="Selector de encargado">
+    <div class="welcome-tonal-veil" id="welcomeTonalVeil" aria-hidden="true"></div>
     <canvas id="welcomeMotionCanvas" aria-hidden="true"></canvas>
 
     <div class="welcome-brand-panel" aria-hidden="true">
       <div class="brand-architectural-rings"></div>
       <div class="welcome-brand-logo-wrap">
+        <svg class="brand-crest-ring-svg" viewBox="0 0 320 320" aria-hidden="true">
+          <defs>
+            <linearGradient id="goldRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#C59B27" />
+              <stop offset="50%" stop-color="#F2D980" />
+              <stop offset="100%" stop-color="#D4AF37" />
+            </linearGradient>
+          </defs>
+          <circle class="brand-crest-ring-path" cx="160" cy="160" r="148" />
+        </svg>
         <img
           src="https://gabrielcarbonel0215-gif.github.io/expedientes-judiciales/assets/brand-logo-hq.png?v=20261212-5"
           alt="Estudio Jurídico Ñiquen Sandoval"
@@ -54,6 +62,31 @@
         <span class="brand-coord-sep" aria-hidden="true"></span>
         <span>Archivo Digital</span>
       </div>
+      <!-- Desktop Iconic Golden Curved Divider Wave -->
+      <svg class="brand-wave-svg" viewBox="0 0 80 1000" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="goldWaveGradDesk" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#B88A1E" />
+            <stop offset="35%" stop-color="#F2D980" />
+            <stop offset="68%" stop-color="#D4AF37" />
+            <stop offset="100%" stop-color="#A87D18" />
+          </linearGradient>
+        </defs>
+        <path class="brand-wave-stage-fill" d="M 38 0 C 78 240, 2 500, 48 760 C 66 875, 58 950, 38 1000 L 80 1000 L 80 0 Z" />
+        <path class="brand-wave-gold-ribbon" d="M 28 0 C 68 240, -8 500, 38 760 C 56 875, 48 950, 28 1000 L 42 1000 C 62 950, 70 875, 52 760 C 6 500, 82 240, 42 0 Z" fill="url(#goldWaveGradDesk)" />
+      </svg>
+      <!-- Android Mobile Curved Golden Wave -->
+      <svg class="brand-wave-mobile-svg" viewBox="0 0 420 44" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="goldWaveGradMob" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#B88A1E" />
+            <stop offset="50%" stop-color="#F2D980" />
+            <stop offset="100%" stop-color="#D4AF37" />
+          </linearGradient>
+        </defs>
+        <path class="brand-wave-stage-fill" d="M 0 18 Q 105 44, 210 22 T 420 20 L 420 44 L 0 44 Z" />
+        <path d="M 0 13 Q 105 39, 210 17 T 420 15 L 420 22 Q 315 44, 210 24 T 0 20 Z" fill="url(#goldWaveGradMob)" />
+      </svg>
     </div>
 
     <div class="welcome-stage">
@@ -71,8 +104,8 @@
             data-magnetic="button"
             title="Cambiar entre Obsidian Dark y Modo Claro"
           >
-            <span class="icon-host" data-theme-toggle-icon aria-hidden="true"><i data-lucide="sun"></i></span>
-            <span data-theme-toggle-label>Modo Claro</span>
+            <span class="icon-host" data-theme-toggle-icon aria-hidden="true"><i data-lucide="moon"></i></span>
+            <span data-theme-toggle-label>Obsidian Dark</span>
           </button>
           <button
             type="button"
@@ -89,14 +122,50 @@
       </header>
 
       <main class="welcome-container">
-        <div class="welcome-header">
-          <h1 class="welcome-title" data-kinetic-text>¿Quién gestiona hoy?</h1>
+        <div class="welcome-act-hero" id="welcomeHeroAct">
+          <div class="welcome-header">
+            <h1 class="welcome-title" data-kinetic-text>¿Quién gestiona hoy?</h1>
+          </div>
+          <section class="personas-grid" id="personasGrid" aria-label="Perfiles del equipo"></section>
         </div>
-        <section class="personas-grid" id="personasGrid" aria-label="Perfiles del equipo"></section>
+
+        <div class="welcome-narrative-spine" aria-hidden="true">
+          <span class="welcome-narrative-thread" id="welcomeNarrativeThread"></span>
+          <span class="welcome-narrative-node"></span>
+        </div>
+
+        <section class="welcome-pulse-act" id="welcomePulseAct" aria-label="Pulso del estudio">
+          <div class="welcome-pulse-header">
+            <span class="welcome-pulse-eyebrow">Pulso del Estudio</span>
+            <h2 class="welcome-pulse-title">Archivo en tiempo real</h2>
+          </div>
+          <div class="welcome-pulse-grid">
+            <article class="pulse-card" data-magnetic="card">
+              <div class="card-spotlight" aria-hidden="true"></div>
+              <span class="pulse-card-label">Expedientes Activos</span>
+              <div class="pulse-stat-value" id="pulseTotalExp">0</div>
+              <span class="pulse-card-meta" id="pulseArchivedMeta">0 archivados</span>
+            </article>
+            <article class="pulse-card" data-magnetic="card">
+              <div class="card-spotlight" aria-hidden="true"></div>
+              <span class="pulse-card-label">Equipo Conectado</span>
+              <div class="pulse-stat-value" id="pulseTotalTeam">0</div>
+              <span class="pulse-card-meta">Cloudflare D1 Sync</span>
+            </article>
+            <article class="pulse-card pulse-card-wide" data-magnetic="card">
+              <div class="card-spotlight" aria-hidden="true"></div>
+              <div class="pulse-card-head">
+                <span class="pulse-card-label">Especialidades Principales</span>
+                <span class="pulse-card-meta">Distribución global</span>
+              </div>
+              <div class="pulse-specialties-list" id="pulseSpecialtiesBar"></div>
+            </article>
+          </div>
+        </section>
       </main>
 
       <footer class="welcome-cloud-bar">
-        <span class="welcome-footer-meta">Cloudflare D1 Sync</span>
+        <span class="welcome-footer-meta">Estudio Jurídico Ñiquen Sandoval</span>
         <button
           type="button"
           class="cloud-pill cloud-pill-action cloud-pill-admin btn-kinetic"
@@ -143,6 +212,7 @@
        MAIN WORKSPACE SHELL
        ========================================================= -->
   <div class="app-shell hidden" id="appShell">
+    <div class="workspace-tonal-veil" id="workspaceTonalVeil" aria-hidden="true"></div>
     <header class="topbar">
       <div class="topbar-inner">
         <div class="topbar-left">
@@ -158,6 +228,7 @@
             <button type="button" class="brand-title-btn" id="btnBrandTitleBack" title="Volver al selector de personas">
               <h1 class="brand-title">Expedientes</h1>
             </button>
+            <span class="topbar-compact-title" id="topbarCompactTitle" aria-hidden="true"></span>
             <div class="sync-status is-synced hidden" id="syncStatus" aria-hidden="true">
               <span class="sync-dot" id="syncDot"></span>
               <span class="sync-mini-spinner hidden" id="syncSpinner"></span>
@@ -453,6 +524,93 @@
         </form>
       </div>
     </aside>
+
+    <!-- Native Android Floating Bottom Navigation Dock -->
+    <nav class="android-bottom-nav" id="androidBottomNav" aria-label="Navegación principal móvil">
+      <button type="button" class="android-nav-btn" data-android-nav="home" aria-label="Inicio">
+        <i data-lucide="home" aria-hidden="true"></i>
+        <span>Inicio</span>
+      </button>
+      <button type="button" class="android-nav-btn" data-android-nav="sections" aria-label="Especialidades">
+        <i data-lucide="layers" aria-hidden="true"></i>
+        <span>Secciones</span>
+      </button>
+      <button type="button" class="android-nav-btn android-nav-fab" id="btnAndroidCenterAction" data-android-nav="new" aria-label="Nuevo expediente">
+        <i data-lucide="plus" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="android-nav-btn" data-android-nav="search" aria-label="Buscar">
+        <i data-lucide="search" aria-hidden="true"></i>
+        <span>Buscar</span>
+      </button>
+      <button type="button" class="android-nav-btn" data-android-nav="more" aria-label="Menú y perfil">
+        <i data-lucide="sliders-horizontal" aria-hidden="true"></i>
+        <span>Menú</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Native Android Quick Actions & Switcher Bottom Sheet -->
+  <div class="backdrop hidden" id="androidQuickBackdrop" aria-hidden="true"></div>
+  <div class="mini-modal android-quick-sheet hidden" id="androidQuickSheet" role="dialog" aria-modal="true" aria-labelledby="androidQuickTitle" data-lenis-prevent>
+    <div class="mini-modal-header">
+      <div>
+        <h2 id="androidQuickTitle">Opciones rápidas</h2>
+        <p class="duplicates-modal-subtitle" id="androidQuickSubtitle">Control táctil y cambio de encargado</p>
+      </div>
+      <button type="button" class="btn-icon-close" id="btnCloseAndroidQuick" aria-label="Cerrar">
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="mini-modal-body android-quick-body" data-lenis-prevent>
+      <div class="android-quick-section">
+        <span class="android-quick-label">Cambiar de encargado</span>
+        <div class="android-quick-personas" id="androidQuickPersonas"></div>
+      </div>
+      <div class="android-quick-grid">
+        <button type="button" class="android-quick-tile" id="btnAndroidQuickMode">
+          <i data-lucide="shield-check" aria-hidden="true"></i>
+          <div class="android-quick-tile-copy">
+            <strong>Modo de acceso</strong>
+            <span id="androidQuickModeText">Modo Lectura</span>
+          </div>
+        </button>
+        <button type="button" class="android-quick-tile" id="btnAndroidQuickImport">
+          <i data-lucide="upload" aria-hidden="true"></i>
+          <div class="android-quick-tile-copy">
+            <strong>Importar Excel</strong>
+            <span>Cargar .xlsx o .csv</span>
+          </div>
+        </button>
+        <button type="button" class="android-quick-tile" id="btnAndroidQuickTheme">
+          <i data-lucide="moon" aria-hidden="true"></i>
+          <div class="android-quick-tile-copy">
+            <strong>Apariencia</strong>
+            <span id="androidQuickThemeText">Modo Claro</span>
+          </div>
+        </button>
+        <button type="button" class="android-quick-tile" id="btnAndroidQuickAi">
+          <i data-lucide="sparkles" aria-hidden="true"></i>
+          <div class="android-quick-tile-copy">
+            <strong>Asistente IA</strong>
+            <span>Consultar procesos</span>
+          </div>
+        </button>
+        <button type="button" class="android-quick-tile" id="btnAndroidQuickAdmin">
+          <i data-lucide="sliders-horizontal" aria-hidden="true"></i>
+          <div class="android-quick-tile-copy">
+            <strong>Administrador</strong>
+            <span>Columnas y respaldos</span>
+          </div>
+        </button>
+        <button type="button" class="android-quick-tile" id="btnAndroidQuickClear">
+          <i data-lucide="trash-2" aria-hidden="true"></i>
+          <div class="android-quick-tile-copy">
+            <strong>Vaciar lista local</strong>
+            <span>Solo modo editor</span>
+          </div>
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- =========================================================
