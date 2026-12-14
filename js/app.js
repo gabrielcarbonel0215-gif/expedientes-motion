@@ -21,8 +21,10 @@ import {
 } from './ui.js';
 import { findDuplicateGroups, getTodayFormatted } from './utils.js';
 import {
+  animateKineticText,
   animateModalOpen,
   animateTableCascade,
+  attachMagneticButtons,
   attachMagneticCards,
   initMotionEngine,
   playWelcomeEntrance,
@@ -131,11 +133,14 @@ function refreshWorkspace() {
   const specialtyItems = getSpecialtyExpedientes();
   const isArchiveView = !state.activeGrupo && state.especialidad === 'Archivados';
 
-  workspaceTitle.textContent = state.activeGrupo
+  const nextTitle = state.activeGrupo
     ? state.activeGrupo
     : state.especialidad === 'Todas'
       ? 'Todas las especialidades'
       : state.especialidad;
+  const titleChanged = workspaceTitle.dataset.rawTitle !== nextTitle;
+  workspaceTitle.dataset.rawTitle = nextTitle;
+  workspaceTitle.textContent = nextTitle;
   workspaceSubtitle.textContent = persona
     ? isArchiveView
       ? `Expedientes archivados de ${persona.nombre}`
@@ -169,7 +174,7 @@ function refreshWorkspace() {
     btnDuplicatesPill.classList.toggle('hidden', dupExtraCount === 0);
     if (dupExtraCount > 0) {
       duplicatesPillLabel.textContent =
-        dupExtraCount === 1 ? '⚠️ 1 duplicado' : `⚠️ ${dupExtraCount} duplicados`;
+        dupExtraCount === 1 ? '1 duplicado' : `${dupExtraCount} duplicados`;
     }
   }
   if (duplicatesModal && !duplicatesModal.classList.contains('hidden')) {
@@ -185,6 +190,10 @@ function refreshWorkspace() {
   animateTableCascade();
   attachMagneticCards(document.querySelector('.kpi-grid'));
   updateSlidingIndicator('.segmented-control');
+  updateSlidingIndicator('#modeSegmented');
+  if (titleChanged) {
+    animateKineticText(workspaceTitle);
+  }
 }
 
 
@@ -287,6 +296,7 @@ function enterWorkspace(personaId, { skipHistory = false } = {}) {
   }
   state.especialidad = 'Todas';
   state.activeGrupo = null;
+  if (workspaceTitle) delete workspaceTitle.dataset.rawTitle;
   state.filter = 'todos';
   state.search = '';
   searchInput.value = '';
@@ -725,6 +735,7 @@ async function loadData() {
 
 
 function bindEvents() {
+  attachMagneticButtons(document);
   bindAvatarEvents({ refreshActiveView, enterWorkspace, openAddPersonaModal });
   bindExpedienteModalEvents({ refreshWorkspace, applySyncFeedback, copyPhoneToClipboard });
   bindActuacionesEvents({ refreshWorkspace, applySyncFeedback });
