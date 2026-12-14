@@ -23,7 +23,7 @@
   left: 50%;
   transform: translate(-50%, -50%);
   z-index: 410;
-  max-height: 90vh;
+  max-height: 90dvh;
   display: flex;
   flex-direction: column;
   border-radius: 22px;
@@ -31,6 +31,11 @@
   border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-lg), var(--specular-top);
   overflow: hidden;
+  will-change: transform, opacity;
+}
+
+.sheet-grab-handle {
+  display: none;
 }
 
 .mini-modal { width: min(94vw, 440px); }
