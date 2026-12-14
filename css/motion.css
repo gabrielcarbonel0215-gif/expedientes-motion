@@ -28,66 +28,91 @@
   opacity: 0.85;
 }
 
-/* 3. Editorial Shutter Transition Curtain (GPU Transform Only) */
-.kinetic-curtain {
+/* 3. Shared-Element Morph & Tonal Veils (GPU Only) */
+.shared-morph-layer {
   position: fixed;
   inset: 0;
   z-index: 950;
   pointer-events: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #06070A;
-  transform: translateY(-106%);
-  opacity: 0;
+  overflow: hidden;
+}
+
+.shared-morph-veil {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  pointer-events: none;
+  will-change: clip-path, opacity;
+}
+
+.shared-morph-avatar {
+  position: fixed;
+  z-index: 955;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  background-size: cover;
+  background-position: center;
+  border: 1.5px solid var(--border-gold);
+  box-shadow: 0 18px 42px rgba(11, 23, 42, 0.24);
   will-change: transform, opacity;
 }
 
-.kinetic-curtain::after {
-  content: '';
+.shared-morph-avatar .avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.shared-morph-avatar .lucide {
+  width: 48%;
+  height: 48%;
+}
+
+.welcome-tonal-veil,
+.workspace-tonal-veil {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  background: radial-gradient(circle at 75% 20%, var(--bg-tonal-end), var(--bg));
+  will-change: opacity;
+}
+
+.brand-crest-ring-svg {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--accent), var(--accent-bright), transparent);
+  inset: -14px;
+  width: calc(100% + 28px);
+  height: calc(100% + 28px);
+  pointer-events: none;
+  transform: rotate(-90deg);
 }
 
-.kinetic-curtain-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
+.brand-crest-ring-path {
+  fill: none;
+  stroke: url(#goldRingGrad);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 930;
+  stroke-dashoffset: 930;
+  opacity: 0.72;
 }
 
-.kinetic-curtain-index {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: rgba(212, 175, 106, 0.72);
-}
-
-.kinetic-curtain-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 22px;
-  border-radius: 999px;
-  border: 1px solid rgba(212, 175, 106, 0.34);
-  background: rgba(17, 20, 28, 0.86);
-  color: #F4F2EC;
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.kinetic-curtain-dot {
-  width: 7px;
-  height: 7px;
+.touch-ripple-ring {
+  position: fixed;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  margin-top: -22px;
   border-radius: 50%;
-  background: #D4AF6A;
+  border: 1.5px solid var(--accent);
+  background: var(--accent-soft);
+  pointer-events: none;
+  z-index: 960;
+  will-change: transform, opacity;
 }
 
 /* 4. Masked Kinetic Typography */
@@ -322,7 +347,9 @@
 @media (prefers-reduced-motion: reduce) {
   #welcomeMotionCanvas,
   .scroll-progress-bar,
-  .kinetic-curtain {
+  .shared-morph-layer,
+  .welcome-tonal-veil,
+  .workspace-tonal-veil {
     display: none !important;
   }
   .avatar-orbit {
