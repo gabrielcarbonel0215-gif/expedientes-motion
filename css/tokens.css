@@ -6,11 +6,11 @@
   color-scheme: dark;
   --bg: #08090C;
   --bg-elevated: #0E1016;
-  --surface: rgba(16, 19, 26, 0.80);
+  --surface: rgba(17, 20, 28, 0.96);
   --surface-solid: #11141C;
   --surface-subtle: rgba(255, 255, 255, 0.035);
   --surface-hover: rgba(255, 255, 255, 0.068);
-  --surface-glass: rgba(8, 9, 12, 0.76);
+  --surface-glass: rgba(11, 13, 18, 0.94);
   --welcome-brand-bg: #07080D;
 
   --text-primary: #F4F2EC;
@@ -48,9 +48,9 @@
   --danger: #F87171;
   --danger-soft: rgba(248, 113, 113, 0.13);
 
-  --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.03), 0 8px 24px rgba(0, 0, 0, 0.28);
-  --shadow-md: 0 18px 46px rgba(0, 0, 0, 0.44);
-  --shadow-lg: 0 32px 84px rgba(0, 0, 0, 0.68);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.22);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.30);
+  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.42);
   --specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.07);
 
   --radius-sm: 8px;
@@ -82,11 +82,11 @@
   --bg: #FAF8F5;
   --bg-tonal-end: #F1ECE1;
   --bg-elevated: #FFFFFF;
-  --surface: rgba(255, 255, 255, 0.94);
+  --surface: #FFFFFF;
   --surface-solid: #FFFFFF;
   --surface-subtle: rgba(11, 23, 42, 0.035);
   --surface-hover: rgba(11, 23, 42, 0.065);
-  --surface-glass: rgba(250, 248, 245, 0.88);
+  --surface-glass: rgba(250, 248, 245, 0.96);
   --welcome-brand-bg: #0B172A;
 
   --text-primary: #0B172A;
@@ -122,9 +122,9 @@
   --danger: #DC2626;
   --danger-soft: #FEE2E2;
 
-  --shadow-sm: 0 2px 10px rgba(13, 15, 20, 0.045);
-  --shadow-md: 0 12px 32px rgba(13, 15, 20, 0.07);
-  --shadow-lg: 0 28px 68px rgba(13, 15, 20, 0.14);
+  --shadow-sm: 0 1px 4px rgba(13, 15, 20, 0.05);
+  --shadow-md: 0 6px 16px rgba(13, 15, 20, 0.08);
+  --shadow-lg: 0 12px 28px rgba(13, 15, 20, 0.14);
   --specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
@@ -151,7 +151,6 @@ body {
   overscroll-behavior-y: contain;
   touch-action: manipulation;
   overflow-x: clip;
-  transition: background-color 0.4s var(--ease-expo), color 0.4s var(--ease-expo);
 }
 
 button,
@@ -372,7 +371,7 @@ button:disabled {
 }
 
 .ios-switch input:checked + .ios-slider::before {
-  transform: translateX(16px);
+  transform: translate3d(16px, 0, 0);
   background: #08090C;
 }
 
@@ -400,7 +399,7 @@ button:disabled {
   position: fixed;
   bottom: 24px;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate3d(-50%, 0, 0);
   z-index: 980;
   display: inline-flex;
   align-items: center;
@@ -410,7 +409,7 @@ button:disabled {
   background: var(--surface-solid);
   color: var(--text-primary);
   border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-lg), var(--specular-top);
+  box-shadow: var(--shadow-md), var(--specular-top);
   font-size: 13px;
   font-weight: 500;
   overflow: hidden;
@@ -442,11 +441,11 @@ button:disabled {
 @keyframes toastEnter {
   from {
     opacity: 0;
-    transform: translate(-50%, 16px) scale(0.94);
+    transform: translate3d(-50%, 16px, 0) scale(0.95);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, 0) scale(1);
+    transform: translate3d(-50%, 0, 0) scale(1);
   }
 }
 

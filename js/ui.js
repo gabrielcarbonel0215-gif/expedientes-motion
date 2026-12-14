@@ -308,7 +308,68 @@ export function renderExpedientes(
   }
 
   emptyState.classList.add('hidden');
+  const isCompact =
+    typeof window !== 'undefined' &&
+    window.matchMedia &&
+    window.matchMedia('(max-width: 860px)').matches;
 
+  if (isCompact) {
+    tableBody.innerHTML = '';
+    mobileCards.innerHTML = items
+      .map((item) => {
+        const id = escapeHtml(item.id);
+        const isDtePat = item.patrocinado === 'demandante';
+        const isDdoPat = item.patrocinado === 'demandado';
+
+        return `
+          <article class="mobile-card" data-id="${id}" data-stagger-row>
+            <div class="mobile-card-top">
+              <div>
+                <div class="cell-primary copyable-field" data-copy="${escapeHtml(item.expediente)}" data-copy-label="Expediente" title="Clic para copiar">${escapeHtml(item.expediente)}</div>
+                <div class="tags-row">
+                  ${renderSpecialtyChip(item.especialidad)}
+                  ${item.grupo ? `<span class="grupo-tag copyable-field" data-copy="${escapeHtml(item.grupo)}" data-copy-label="Sección" title="Clic para copiar">${escapeHtml(item.grupo)}</span>` : ''}
+                  ${item.materia ? `<span class="materia-tag copyable-field" data-copy="${escapeHtml(item.materia)}" data-copy-label="Materia" title="Clic para copiar">${escapeHtml(item.materia)}</span>` : ''}
+                </div>
+              </div>
+              <div class="mobile-card-top-actions">
+                ${renderFechaRevision(item.fecha_revision)}
+                <button type="button" class="btn-row-edit" data-action="edit-expediente" data-id="${id}" title="Editar expediente" aria-label="Editar expediente">
+                  <i data-lucide="pencil" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="mobile-card-meta">
+              <div><strong>Juzgado:</strong> <span${item.juzgado_sala ? ` class="copyable-field" data-copy="${escapeHtml(item.juzgado_sala)}" data-copy-label="Juzgado" title="Clic para copiar"` : ''}>${escapeHtml(item.juzgado_sala || '—')}</span></div>
+              <div><strong>Demandante/Agraviado:</strong> ${renderParteName(item.demandante, isDtePat, '', 'Demandante')}</div>
+              <div><strong>Demandado/Imputado:</strong> ${renderParteName(item.demandado, isDdoPat, '', 'Demandado')}</div>
+              ${renderActuacionesCell(item)}
+              ${renderPhoneActions(item.telefono_demandante)}
+            </div>
+
+            <div class="mobile-card-footer">
+              ${
+                item.archivado
+                  ? `<div>${renderUnarchiveButton(item)}</div>`
+                  : `
+                    <div>${renderPendienteBadge(item, isReadOnly)}</div>
+                    <div class="mobile-card-toggles">
+                      <span class="cell-secondary">Revisado</span>
+                      ${renderRevisadoSwitch(item, isReadOnly)}
+                    </div>
+                  `
+              }
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+    refreshIcons();
+    return;
+  }
+
+  mobileCards.innerHTML = '';
   tableBody.innerHTML = items
     .map((item) => {
       const id = escapeHtml(item.id);
@@ -373,57 +434,6 @@ export function renderExpedientes(
             </div>
           </td>
         </tr>
-      `;
-    })
-    .join('');
-
-  mobileCards.innerHTML = items
-    .map((item) => {
-      const id = escapeHtml(item.id);
-      const isDtePat = item.patrocinado === 'demandante';
-      const isDdoPat = item.patrocinado === 'demandado';
-
-      return `
-        <article class="mobile-card" data-id="${id}" data-stagger-row>
-          <div class="mobile-card-top">
-            <div>
-              <div class="cell-primary copyable-field" data-copy="${escapeHtml(item.expediente)}" data-copy-label="Expediente" title="Clic para copiar">${escapeHtml(item.expediente)}</div>
-              <div class="tags-row">
-                ${renderSpecialtyChip(item.especialidad)}
-                ${item.grupo ? `<span class="grupo-tag copyable-field" data-copy="${escapeHtml(item.grupo)}" data-copy-label="Sección" title="Clic para copiar">${escapeHtml(item.grupo)}</span>` : ''}
-                ${item.materia ? `<span class="materia-tag copyable-field" data-copy="${escapeHtml(item.materia)}" data-copy-label="Materia" title="Clic para copiar">${escapeHtml(item.materia)}</span>` : ''}
-              </div>
-            </div>
-            <div class="mobile-card-top-actions">
-              ${renderFechaRevision(item.fecha_revision)}
-              <button type="button" class="btn-row-edit" data-action="edit-expediente" data-id="${id}" title="Editar expediente" aria-label="Editar expediente">
-                <i data-lucide="pencil" aria-hidden="true"></i>
-              </button>
-            </div>
-          </div>
-
-          <div class="mobile-card-meta">
-            <div><strong>Juzgado:</strong> <span${item.juzgado_sala ? ` class="copyable-field" data-copy="${escapeHtml(item.juzgado_sala)}" data-copy-label="Juzgado" title="Clic para copiar"` : ''}>${escapeHtml(item.juzgado_sala || '—')}</span></div>
-            <div><strong>Demandante/Agraviado:</strong> ${renderParteName(item.demandante, isDtePat, '', 'Demandante')}</div>
-            <div><strong>Demandado/Imputado:</strong> ${renderParteName(item.demandado, isDdoPat, '', 'Demandado')}</div>
-            ${renderActuacionesCell(item)}
-            ${renderPhoneActions(item.telefono_demandante)}
-          </div>
-
-          <div class="mobile-card-footer">
-            ${
-              item.archivado
-                ? `<div>${renderUnarchiveButton(item)}</div>`
-                : `
-                  <div>${renderPendienteBadge(item, isReadOnly)}</div>
-                  <div class="mobile-card-toggles">
-                    <span class="cell-secondary">Revisado</span>
-                    ${renderRevisadoSwitch(item, isReadOnly)}
-                  </div>
-                `
-            }
-          </div>
-        </article>
       `;
     })
     .join('');

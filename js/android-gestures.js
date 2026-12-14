@@ -2,6 +2,7 @@ import {
   animateModalOpen,
   applyTheme,
   getSavedTheme,
+  isPerfLiteMode,
   refreshIcons
 } from './motion.js';
 import { applyAvatarToElement } from './ui-avatars.js';
@@ -51,6 +52,9 @@ function spawnTouchRipple(x, y) {
 export function initTouchSpringFeedback() {
   if (typeof document === 'undefined' || document.body.dataset.touchSpringBound === '1') return;
   document.body.dataset.touchSpringBound = '1';
+
+  // On mobile/touch/low-end devices, CSS :active provides instant 60fps feedback with zero JS tweens or DOM ripples
+  if (isPerfLiteMode()) return;
 
   const selector =
     '.persona-card, .mobile-card .actuacion-chip, .btn-primary, .btn-secondary, .android-nav-btn, .android-quick-tile, .android-quick-persona-chip, .sidebar-item, .btn-row-edit';
@@ -160,6 +164,7 @@ export function initBottomSheetGestures({ onCloseSidebar, onCloseQuickSheet } = 
     let startTime = 0;
     let currentDy = 0;
     let startedFromHeader = false;
+    let dragRafId = 0;
 
     const findScrollableParent = (target) => {
       return target.closest(
@@ -209,13 +214,24 @@ export function initBottomSheetGestures({ onCloseSidebar, onCloseQuickSheet } = 
         currentDy = Math.max(0, dy);
         if (currentDy > 4) {
           sheetEl.style.transition = 'none';
-          sheetEl.style.transform = `translate3d(0, ${currentDy}px, 0)`;
+          if (!dragRafId) {
+            dragRafId = requestAnimationFrame(() => {
+              dragRafId = 0;
+              if (dragging) {
+                sheetEl.style.transform = `translate3d(0, ${currentDy}px, 0)`;
+              }
+            });
+          }
         }
       },
       { passive: true }
     );
 
     const endDrag = () => {
+      if (dragRafId) {
+        cancelAnimationFrame(dragRafId);
+        dragRafId = 0;
+      }
       if (!dragging) return;
       dragging = false;
       const elapsed = Math.max(1, performance.now() - startTime);
@@ -333,11 +349,16 @@ export function closeAndroidQuickSheet(silent = false) {
 
 export function syncAndroidNavState({ isEditorMode = false, activeTab = '' } = {}) {
   if (!bottomNavEl) return;
+  let needsIconRefresh = false;
   if (centerFabEl) {
     const iconName = isEditorMode ? 'plus' : 'search';
     const label = isEditorMode ? 'Nuevo expediente' : 'Buscar expediente';
     centerFabEl.setAttribute('aria-label', label);
-    centerFabEl.innerHTML = `<i data-lucide="${iconName}" aria-hidden="true"></i>`;
+    if (centerFabEl.dataset.icon !== iconName) {
+      centerFabEl.dataset.icon = iconName;
+      centerFabEl.innerHTML = `<i data-lucide="${iconName}" aria-hidden="true"></i>`;
+      needsIconRefresh = true;
+    }
   }
   if (activeTab) {
     bottomNavEl.querySelectorAll('.android-nav-btn[data-android-nav]').forEach((btn) => {
@@ -345,7 +366,7 @@ export function syncAndroidNavState({ isEditorMode = false, activeTab = '' } = {
       btn.classList.toggle('is-active', btn.dataset.androidNav === activeTab);
     });
   }
-  refreshIcons();
+  if (needsIconRefresh) refreshIcons();
 }
 
 export function initAndroidNavigation({

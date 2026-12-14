@@ -251,7 +251,6 @@ function isPersonaDropdownOpen() {
 function openPersonaDropdown() {
   if (!personaDropdown || !personaSwitcher || !btnSwitchPersona || !personaDropdownList) return;
   renderPersonaDropdownList();
-  personaDropdown.style.maxWidth = `${personaDropdownList.scrollWidth}px`;
   personaSwitcher.classList.add('is-open');
   btnSwitchPersona.setAttribute('aria-expanded', 'true');
   personaDropdown.setAttribute('aria-hidden', 'false');
@@ -259,7 +258,6 @@ function openPersonaDropdown() {
 
 function closePersonaDropdown() {
   if (!personaDropdown || !personaSwitcher || !btnSwitchPersona) return;
-  personaDropdown.style.maxWidth = '0px';
   personaSwitcher.classList.remove('is-open');
   btnSwitchPersona.setAttribute('aria-expanded', 'false');
   personaDropdown.setAttribute('aria-hidden', 'true');
@@ -956,20 +954,54 @@ function bindEvents() {
     showToast(`Sección "${createdName || nombre}" agregada`);
   });
 
-  // Search
+  // Search (debounced 120ms to prevent DOM churn per keystroke)
+  let searchDebounceTimer = 0;
   searchInput.addEventListener('input', (e) => {
     state.search = e.target.value;
     btnClearSearch.classList.toggle('hidden', !state.search);
-    refreshWorkspace();
+    clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = setTimeout(() => {
+      refreshWorkspace();
+    }, 120);
   });
 
   btnClearSearch.addEventListener('click', () => {
+    clearTimeout(searchDebounceTimer);
     searchInput.value = '';
     state.search = '';
     btnClearSearch.classList.add('hidden');
     refreshWorkspace();
     searchInput.focus();
   });
+
+  // Re-render list when crossing the desktop/mobile 860px breakpoint
+  let lastCompactViewport = window.matchMedia('(max-width: 860px)').matches;
+  let breakpointTimer = 0;
+  window.addEventListener(
+    'resize',
+    () => {
+      clearTimeout(breakpointTimer);
+      breakpointTimer = setTimeout(() => {
+        const isNowCompact = window.matchMedia('(max-width: 860px)').matches;
+        if (isNowCompact !== lastCompactViewport) {
+          lastCompactViewport = isNowCompact;
+          if (state.activePersonaId) {
+            const personaItems = getPersonaExpedientes();
+            const activePersonaItems = personaItems.filter((item) => !item.archivado);
+            const isArchiveView = !state.activeGrupo && state.especialidad === 'Archivados';
+            renderExpedientes(getFilteredExpedientes(), {
+              hasAnyInPersona: activePersonaItems.length > 0,
+              isArchiveView,
+              isReadOnly: !state.editorMode
+            });
+            updateSlidingIndicator('.segmented-control');
+            updateSlidingIndicator('#modeSegmented');
+          }
+        }
+      }, 180);
+    },
+    { passive: true }
+  );
 
   // Segmented Control
   segmentButtons.forEach((btn) => {

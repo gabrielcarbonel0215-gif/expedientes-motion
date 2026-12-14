@@ -127,7 +127,7 @@ export function applyAvatarToElement(el, persona, avatarOverride = undefined) {
 
   if (cfg.type === 'photo') {
     el.classList.add('has-photo');
-    el.innerHTML = `<img class="avatar-img" src="${escapeHtml(cfg.src)}" alt="" />`;
+    el.innerHTML = `<img class="avatar-img" src="${escapeHtml(cfg.src)}" alt="" loading="lazy" decoding="async" width="56" height="56" />`;
   } else if (cfg.type === 'monogram') {
     const bgMeta = getAvatarBgMeta(cfg.bg);
     el.classList.add('has-monogram');
@@ -156,7 +156,7 @@ function renderPersonaAvatarMarkup(persona) {
   const fallbackInitial = (persona?.nombre || 'G').trim().charAt(0).toUpperCase() || 'G';
   const cfg = parseAvatarConfig(persona?.avatar || '');
   if (cfg.type === 'photo') {
-    return `<div class="persona-avatar has-photo"><img class="avatar-img" src="${escapeHtml(cfg.src)}" alt="" /></div>`;
+    return `<div class="persona-avatar has-photo"><img class="avatar-img" src="${escapeHtml(cfg.src)}" alt="" loading="lazy" decoding="async" width="56" height="56" /></div>`;
   }
   if (cfg.type === 'monogram') {
     const bgMeta = getAvatarBgMeta(cfg.bg);

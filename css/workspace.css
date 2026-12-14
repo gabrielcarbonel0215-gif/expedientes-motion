@@ -19,16 +19,15 @@
   letter-spacing: -0.015em;
   color: var(--text-primary);
   opacity: 0;
-  transform: translateY(8px);
+  transform: translate3d(0, 8px, 0);
   pointer-events: none;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 240px;
-  will-change: transform, opacity;
 }
 
-/* Sticky Hairline Glass Topbar */
+/* Sticky Hairline Topbar */
 .topbar {
   position: sticky;
   top: 0;
@@ -36,7 +35,6 @@
   height: 60px;
   padding: 0 24px;
   background: var(--surface-glass);
-  backdrop-filter: blur(20px) saturate(140%);
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -142,7 +140,7 @@
   background: var(--danger);
 }
 
-/* Topbar Actions & Sliding Owner Tray */
+/* Topbar Actions & GPU-Only Owner Tray Popover */
 .topbar-actions {
   display: flex;
   align-items: center;
@@ -150,6 +148,7 @@
 }
 
 .owner-switcher {
+  position: relative;
   display: flex;
   align-items: center;
   background: var(--surface-subtle);
@@ -161,16 +160,31 @@
 }
 
 .owner-tray {
-  overflow: hidden;
-  max-width: 0;
-  transition: max-width 0.36s var(--ease-expo);
+  position: absolute;
+  right: calc(100% + 8px);
+  top: 50%;
+  background: var(--surface-solid);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 3px 6px;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(10px, -50%, 0) scale(0.96);
+  transition: transform 0.24s var(--ease-expo), opacity 0.18s ease;
+  z-index: 130;
+}
+
+.owner-switcher.is-open .owner-tray {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, -50%, 0) scale(1);
 }
 
 .owner-tray-inner {
   display: flex;
   align-items: center;
   gap: 4px;
-  padding-left: 4px;
   white-space: nowrap;
 }
 
@@ -239,10 +253,7 @@
 }
 
 .tray-divider {
-  width: 1px;
-  height: 16px;
-  background: var(--border-strong);
-  margin: 0 4px;
+  display: none;
 }
 
 .owner-active-btn {
@@ -362,7 +373,7 @@
 .sidebar-item:hover {
   background: var(--surface-subtle);
   color: var(--text-primary);
-  transform: translateX(3px);
+  transform: translate3d(3px, 0, 0);
 }
 
 .sidebar-item.active {
@@ -505,8 +516,7 @@
   position: fixed;
   inset: 0;
   z-index: 150;
-  background: rgba(5, 6, 9, 0.72);
-  backdrop-filter: blur(6px);
+  background: rgba(5, 6, 9, 0.64);
 }
 
 /* Main Workspace */
@@ -780,7 +790,7 @@ body.hide-estado-col .expedientes-table th:nth-child(6) { width: 72px; }
   border-radius: var(--radius-lg);
   background: var(--surface);
   border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-md), var(--specular-top);
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
 
@@ -818,6 +828,8 @@ body.hide-estado-col .expedientes-table th:nth-child(6) { width: 72px; }
 
 .expedientes-table tbody tr {
   transition: background-color 0.18s ease;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 84px;
 }
 
 .expedientes-table tbody tr:hover {
@@ -1169,6 +1181,8 @@ body.hide-estado-col .expedientes-table th:nth-child(6) { width: 72px; }
   display: flex;
   flex-direction: column;
   gap: 12px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 190px;
 }
 
 .mobile-card-top {
@@ -1624,11 +1638,11 @@ body.hide-estado-col .expedientes-table th:nth-child(6) { width: 72px; }
     top: 60px;
     z-index: 160;
     width: 268px;
-    transform: translateX(-105%);
-    transition: transform 0.3s var(--ease-expo);
+    transform: translate3d(-105%, 0, 0);
+    transition: transform 0.28s var(--ease-expo);
   }
   .sidebar.is-open {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

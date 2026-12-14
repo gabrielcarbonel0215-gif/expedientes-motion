@@ -5,8 +5,7 @@
   position: fixed;
   inset: 0;
   z-index: 400;
-  background: rgba(5, 6, 9, 0.76);
-  backdrop-filter: blur(12px);
+  background: rgba(5, 6, 9, 0.72);
 }
 
 .mini-modal,
@@ -21,7 +20,7 @@
   position: fixed;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate3d(-50%, -50%, 0);
   z-index: 410;
   max-height: 90dvh;
   display: flex;
@@ -29,9 +28,8 @@
   border-radius: 22px;
   background: var(--surface-solid);
   border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-lg), var(--specular-top);
+  box-shadow: var(--shadow-md), var(--specular-top);
   overflow: hidden;
-  will-change: transform, opacity;
 }
 
 .sheet-grab-handle {
