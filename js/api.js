@@ -429,8 +429,14 @@ async function flushOutboxInternal() {
   return result;
 }
 
+let inFlightSyncPromise = null;
+
 export async function syncWithCloud({ silent = false } = {}) {
-  return runQueuedCloudTask(async () => {
+  if (inFlightSyncPromise) {
+    return inFlightSyncPromise;
+  }
+
+  inFlightSyncPromise = runQueuedCloudTask(async () => {
     if (!silent) {
       emitSyncState({ mode: 'syncing', message: 'Sincronizando...' });
     }
@@ -471,7 +477,11 @@ export async function syncWithCloud({ silent = false } = {}) {
         error: err
       };
     }
+  }).finally(() => {
+    inFlightSyncPromise = null;
   });
+
+  return inFlightSyncPromise;
 }
 
 async function pushPendingChanges(label = 'Guardando...') {

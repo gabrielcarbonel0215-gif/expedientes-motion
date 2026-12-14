@@ -357,7 +357,41 @@ export function parseExcelDate(value) {
   return str;
 }
 
+const XLSX_CDN_URL = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+let xlsxLoadPromise = null;
+
+export function ensureXlsxLoaded() {
+  if (typeof window === 'undefined') {
+    return Promise.reject(new Error('Entorno sin navegador'));
+  }
+  if (window.XLSX) {
+    return Promise.resolve(window.XLSX);
+  }
+  if (xlsxLoadPromise) {
+    return xlsxLoadPromise;
+  }
+  xlsxLoadPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = XLSX_CDN_URL;
+    script.async = true;
+    script.onload = () => {
+      if (window.XLSX) resolve(window.XLSX);
+      else {
+        xlsxLoadPromise = null;
+        reject(new Error('La librería SheetJS (xlsx) no se inicializó.'));
+      }
+    };
+    script.onerror = () => {
+      xlsxLoadPromise = null;
+      reject(new Error('No se pudo cargar la librería SheetJS (xlsx).'));
+    };
+    document.head.appendChild(script);
+  });
+  return xlsxLoadPromise;
+}
+
 export async function readExcelWorkbook(file) {
+  await ensureXlsxLoaded();
   if (!window.XLSX) {
     throw new Error('La librería SheetJS (xlsx) no está disponible.');
   }
@@ -497,7 +531,8 @@ const EXPORT_FIELDS = [
   'notas'
 ];
 
-export function exportAsXlsx(records) {
+export async function exportAsXlsx(records) {
+  await ensureXlsxLoaded();
   if (!window.XLSX) {
     throw new Error('La librería SheetJS (xlsx) no está disponible.');
   }

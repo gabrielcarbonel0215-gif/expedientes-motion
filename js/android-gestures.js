@@ -346,6 +346,7 @@ export function closeAndroidQuickSheet(silent = false) {
   if (!quickBackdropEl || !quickSheetEl) return;
   quickBackdropEl.classList.add('hidden');
   quickSheetEl.classList.add('hidden');
+  bottomNavEl?.querySelector('[data-android-nav="more"]')?.classList.remove('is-active');
   if (!silent) popModalHistory('androidQuick');
 }
 

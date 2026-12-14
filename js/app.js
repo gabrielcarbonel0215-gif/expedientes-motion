@@ -715,13 +715,33 @@ function startAutoSyncLoop() {
   });
 }
 
+function buildDataSignature(personas = [], grupos = [], expedientes = []) {
+  let maxPersonaTs = '';
+  for (let i = 0; i < personas.length; i++) {
+    const p = personas[i];
+    const ts = `${p.updated_at || p.created_at || ''}|${p.nombre || ''}|${p.avatar || ''}`;
+    if (ts > maxPersonaTs) maxPersonaTs = ts;
+  }
+  let maxExpTs = '';
+  for (let i = 0; i < expedientes.length; i++) {
+    const ts = expedientes[i].updated_at || '';
+    if (ts > maxExpTs) maxExpTs = ts;
+  }
+  return `${personas.length}:${maxPersonaTs}|${grupos.length}|${expedientes.length}:${maxExpTs}`;
+}
+
+let lastRenderedDataSignature = '';
+
 async function loadData() {
-  // 1. Carga instantánea desde caché localStorage
+  // 1. Carga instantánea desde caché localStorage (Instant-First)
   state.personas = fetchPersonas();
   state.grupos = fetchGrupos();
   state.expedientes = getCachedExpedientes();
+  const isColdCache = state.expedientes.length === 0;
+  lastRenderedDataSignature = buildDataSignature(state.personas, state.grupos, state.expedientes);
+
   renderPersonasGrid(state.personas, state.expedientes);
-  renderStudioPulse(state.personas, state.expedientes);
+  renderStudioPulse(state.personas, state.expedientes, { loading: isColdCache });
   attachMagneticCards(personasGrid);
   if (!hasPlayedWelcomeIntro && !(window.location.hash || '').startsWith('#/perfil/')) {
     hasPlayedWelcomeIntro = true;
@@ -752,16 +772,25 @@ async function loadData() {
   }
 
   // 2. Sincronización automática en segundo plano con Cloudflare Worker + D1
-  const showInitialBar = state.expedientes.length === 0 && Boolean(state.activePersonaId);
+  const showInitialBar = isColdCache && Boolean(state.activePersonaId);
   if (showInitialBar) loadingBar.classList.remove('hidden');
 
+  lastBackgroundSyncAt = Date.now();
   try {
     const res = await syncWithCloud();
-    lastBackgroundSyncAt = Date.now();
-    state.personas = res.personas || fetchPersonas();
-    state.grupos = res.grupos || fetchGrupos();
-    state.expedientes = res.records;
-    refreshActiveView();
+    const nextPersonas = res.personas || fetchPersonas();
+    const nextGrupos = res.grupos || fetchGrupos();
+    const nextRecords = res.records;
+    const nextSignature = buildDataSignature(nextPersonas, nextGrupos, nextRecords);
+
+    state.personas = nextPersonas;
+    state.grupos = nextGrupos;
+    state.expedientes = nextRecords;
+
+    if (nextSignature !== lastRenderedDataSignature || isColdCache) {
+      lastRenderedDataSignature = nextSignature;
+      refreshActiveView();
+    }
   } finally {
     if (showInitialBar) loadingBar.classList.add('hidden');
   }
@@ -912,6 +941,7 @@ function bindEvents() {
 
   // Sidebar Navigation & Mobile Toggle
   document.getElementById('btnToggleSidebar').addEventListener('click', openSidebarMobile);
+  document.getElementById('btnCloseSidebarMobile')?.addEventListener('click', closeSidebarMobile);
   sidebarBackdrop.addEventListener('click', closeSidebarMobile);
 
   sidebarNav.addEventListener('click', (e) => {

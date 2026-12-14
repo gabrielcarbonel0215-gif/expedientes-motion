@@ -64,6 +64,19 @@
   background: var(--surface-subtle);
 }
 
+.wide-modal-header {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.wide-modal-header-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .mini-modal-header h2,
 .wide-modal-title-row h2,
 .duplicates-modal-header h2,

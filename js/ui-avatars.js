@@ -193,12 +193,12 @@ export function renderPersonasGrid(personas, allExpedientes) {
   const orderedPersonas = [...personas].sort((a, b) => getPersonaSortRank(a) - getPersonaSortRank(b));
   const cardsHtml = orderedPersonas
     .map((p, idx) => {
-      const count = allExpedientes.filter((e) => e.encargado === p.id).length;
+      const count = allExpedientes.filter((e) => e.encargado === p.id && !e.archivado).length;
       const label = count === 1 ? '1 expediente' : `${count} expedientes`;
       const indexLabel = String(idx + 1).padStart(2, '0');
 
       return `
-        <article class="persona-card" role="button" tabindex="0" data-persona-id="${escapeHtml(p.id)}" data-magnetic="card">
+        <article class="persona-card" tabindex="0" data-persona-id="${escapeHtml(p.id)}" data-magnetic="card">
           <div class="card-spotlight" aria-hidden="true"></div>
             <button
             type="button"

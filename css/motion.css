@@ -187,10 +187,9 @@
   inset: -5px;
   border-radius: 50%;
   pointer-events: none;
-  border: 1.5px solid transparent;
+  border: 1.5px solid rgba(212, 175, 106, 0.22);
   border-top-color: var(--accent);
-  border-right-color: var(--accent-bright);
-  opacity: 0.32;
+  opacity: 0.38;
   transition: opacity 0.25s ease;
   animation: orbitRotate 14s linear infinite;
   animation-play-state: paused;

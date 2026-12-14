@@ -342,7 +342,7 @@ function renderDesktopRowHtml(item, isReadOnly) {
       </td>
       <td class="col-row-actions">
         <div class="row-actions-center">
-          <button type="button" class="btn-row-edit" data-action="edit-expediente" data-id="${id}" title="Editar expediente" aria-label="Editar expediente">
+          <button type="button" class="btn-row-edit" data-action="edit-expediente" data-id="${id}" title="${isReadOnly ? 'Ver detalles del expediente' : 'Editar expediente'}" aria-label="${isReadOnly ? 'Ver detalles del expediente' : 'Editar expediente'}">
             ${ICON_PENCIL}
           </button>
         </div>
@@ -369,7 +369,7 @@ function renderMobileCardHtml(item, isReadOnly) {
         </div>
         <div class="mobile-card-top-actions">
           ${renderFechaRevision(item.fecha_revision)}
-          <button type="button" class="btn-row-edit" data-action="edit-expediente" data-id="${id}" title="Editar expediente" aria-label="Editar expediente">
+          <button type="button" class="btn-row-edit" data-action="edit-expediente" data-id="${id}" title="${isReadOnly ? 'Ver detalles del expediente' : 'Editar expediente'}" aria-label="${isReadOnly ? 'Ver detalles del expediente' : 'Editar expediente'}">
             ${ICON_PENCIL}
           </button>
         </div>
@@ -517,7 +517,7 @@ export function renderExpedientes(
   appendNextExpedientesBatch();
 }
 
-export function renderStudioPulse(personas = [], allExpedientes = []) {
+export function renderStudioPulse(personas = [], allExpedientes = [], { loading = false } = {}) {
   const totalExpEl = document.getElementById('pulseTotalExp');
   const archivedMetaEl = document.getElementById('pulseArchivedMeta');
   const totalTeamEl = document.getElementById('pulseTotalTeam');
@@ -525,6 +525,22 @@ export function renderStudioPulse(personas = [], allExpedientes = []) {
 
   const activeItems = allExpedientes.filter((e) => !e.archivado && !e.deleted);
   const archivedCount = allExpedientes.filter((e) => e.archivado && !e.deleted).length;
+
+  if (loading && !activeItems.length) {
+    if (totalExpEl) totalExpEl.textContent = '—';
+    if (archivedMetaEl) archivedMetaEl.textContent = 'Cargando archivo...';
+    if (totalTeamEl) animateKpiValue(totalTeamEl, personas.length);
+    if (specsListEl) {
+      specsListEl.innerHTML = `
+        <div class="pulse-skeleton-list" aria-hidden="true">
+          <div class="pulse-skeleton-line"></div>
+          <div class="pulse-skeleton-line"></div>
+          <div class="pulse-skeleton-line"></div>
+        </div>
+      `;
+    }
+    return;
+  }
 
   if (totalExpEl) animateKpiValue(totalExpEl, activeItems.length);
   if (archivedMetaEl) {
@@ -534,7 +550,7 @@ export function renderStudioPulse(personas = [], allExpedientes = []) {
 
   if (!specsListEl) return;
   if (!activeItems.length) {
-    specsListEl.innerHTML = '<span class="pulse-card-meta">Sincronizando distribución de expedientes...</span>';
+    specsListEl.innerHTML = '<span class="pulse-card-meta">Sin expedientes activos registrados.</span>';
     return;
   }
 

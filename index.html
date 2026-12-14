@@ -14,8 +14,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700&family=Plus+Jakarta+Sans:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet" />
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('expedientes_motion_theme_v1');
+        document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preload" as="image" href="assets/brand-logo.jpg" fetchpriority="high" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Syne:wght@700&family=Plus+Jakarta+Sans:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@600&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@700&family=Plus+Jakarta+Sans:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@600&display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@700&family=Plus+Jakarta+Sans:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@600&display=swap" /></noscript>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
@@ -24,7 +34,8 @@
   <link rel="stylesheet" href="css/motion.css" />
   <link rel="stylesheet" href="css/welcome.css" />
   <link rel="stylesheet" href="css/workspace.css" />
-  <link rel="stylesheet" href="css/modals.css" />
+  <link rel="stylesheet" href="css/modals.css" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="css/modals.css" /></noscript>
   <link rel="stylesheet" href="css/android.css" />
 </head>
 <body>
@@ -52,7 +63,7 @@
           <circle class="brand-crest-ring-path" cx="160" cy="160" r="148" />
         </svg>
         <img
-          src="https://gabrielcarbonel0215-gif.github.io/expedientes-judiciales/assets/brand-logo-hq.png?v=20261212-5"
+          src="assets/brand-logo.jpg"
           alt="Estudio Jurídico Ñiquen Sandoval"
           class="welcome-brand-img"
           width="310"
@@ -80,7 +91,7 @@
         <path class="brand-wave-gold-ribbon" d="M 28 0 C 68 240, -8 500, 38 760 C 56 875, 48 950, 28 1000 L 42 1000 C 62 950, 70 875, 52 760 C 6 500, 82 240, 42 0 Z" fill="url(#goldWaveGradDesk)" />
       </svg>
       <!-- Android Mobile Curved Golden Wave -->
-      <svg class="brand-wave-mobile-svg" viewBox="0 0 420 44" preserveAspectRatio="none" aria-hidden="true">
+      <svg class="brand-wave-mobile-svg" viewBox="0 0 420 46" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <linearGradient id="goldWaveGradMob" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stop-color="#B88A1E" />
@@ -88,8 +99,8 @@
             <stop offset="100%" stop-color="#D4AF37" />
           </linearGradient>
         </defs>
-        <path class="brand-wave-stage-fill" d="M 0 18 Q 105 44, 210 22 T 420 20 L 420 44 L 0 44 Z" />
-        <path d="M 0 13 Q 105 39, 210 17 T 420 15 L 420 22 Q 315 44, 210 24 T 0 20 Z" fill="url(#goldWaveGradMob)" />
+        <path class="brand-wave-stage-fill" d="M 0 18 C 105 40, 315 6, 420 24 L 420 46 L 0 46 Z" />
+        <path d="M 0 14 C 105 36, 315 2, 420 20 L 420 26 C 315 8, 105 42, 0 20 Z" fill="url(#goldWaveGradMob)" />
       </svg>
     </div>
 
@@ -254,7 +265,7 @@
               aria-expanded="false"
               aria-controls="personaDropdown"
             >
-              <i data-lucide="chevron-left" class="owner-chevron" aria-hidden="true"></i>
+              <i data-lucide="chevron-down" class="owner-chevron" aria-hidden="true"></i>
               <span class="owner-av" id="activePersonaAvatar">G</span>
               <span class="owner-name" id="activePersonaName">Gabriel</span>
               <span class="owner-count" id="activePersonaCount">0</span>
@@ -307,6 +318,12 @@
     <div class="app-layout">
       <div class="sidebar-backdrop hidden" id="sidebarBackdrop"></div>
       <aside class="sidebar" id="sidebar" aria-label="Navegación de expedientes">
+        <div class="sidebar-mobile-header">
+          <span class="sidebar-mobile-title">Secciones</span>
+          <button type="button" class="btn-icon-close" id="btnCloseSidebarMobile" aria-label="Cerrar secciones">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
         <div class="sidebar-scroll" data-lenis-prevent>
           <div class="sidebar-heading">Especialidades</div>
           <nav class="sidebar-nav" id="sidebarNav"></nav>
@@ -372,7 +389,7 @@
               type="search"
               id="searchInput"
               class="search-input"
-              placeholder="Buscar por expediente, demandante, demandado, materia o juzgado..."
+              placeholder="Buscar expediente, partes, materia o juzgado..."
               autocomplete="off"
             />
             <button type="button" class="search-clear hidden" id="btnClearSearch" aria-label="Limpiar búsqueda">
@@ -628,12 +645,17 @@
   <div class="backdrop hidden" id="modalBackdrop" aria-hidden="true"></div>
   <div class="wide-modal hidden" id="expedienteModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" data-lenis-prevent>
     <div class="wide-modal-header">
-      <div class="wide-modal-heading">
-        <div class="wide-modal-title-row">
-          <h2 id="modalTitle">Nuevo Expediente</h2>
-          <span class="specialty-badge" id="modalSpecialtyBadge">Otros</span>
+      <div class="wide-modal-header-top">
+        <div class="wide-modal-heading">
+          <div class="wide-modal-title-row">
+            <h2 id="modalTitle">Nuevo Expediente</h2>
+            <span class="specialty-badge" id="modalSpecialtyBadge">Otros</span>
+          </div>
+          <p class="wide-modal-subtitle" id="modalSubtitle">Completa los datos del proceso judicial</p>
         </div>
-        <p class="wide-modal-subtitle" id="modalSubtitle">Completa los datos del proceso judicial</p>
+        <button type="button" class="btn-icon-close" id="btnCloseModal" aria-label="Cerrar ventana">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
       </div>
       <div class="wide-modal-header-right">
         <div class="header-toggles">
@@ -659,9 +681,6 @@
             </span>
           </label>
         </div>
-        <button type="button" class="btn-icon-close" id="btnCloseModal" aria-label="Cerrar ventana">
-          <i data-lucide="x" aria-hidden="true"></i>
-        </button>
       </div>
     </div>
 

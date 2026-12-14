@@ -51,6 +51,17 @@ let activeViewKind = 'welcome';
 let morphInFlight = false;
 const pendingIndicatorRafs = new WeakMap();
 
+function scheduleAfterFirstPaint(fn) {
+  if (typeof window === 'undefined') return;
+  requestAnimationFrame(() => {
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(() => fn(), { timeout: 180 });
+    } else {
+      setTimeout(fn, 40);
+    }
+  });
+}
+
 function syncPerfClass() {
   if (typeof document === 'undefined' || !document.body) return;
   document.body.classList.toggle('perf-lite', isPerfLiteMode());
@@ -797,7 +808,9 @@ export function playWelcomeEntrance() {
     );
   }
 
-  setupWelcomeScrollytelling();
+  scheduleAfterFirstPaint(() => {
+    setupWelcomeScrollytelling();
+  });
 }
 
 /* ---------------- Desktop High-Perf Spring Magnetic Physics (Zero Layout Thrashing) ---------------- */
@@ -1304,14 +1317,17 @@ export function spawnCopyBurst(anchorEl, label = 'Copiado') {
   setTimeout(() => pill.remove(), 680);
 }
 
-/* ---------------- Master Motion Init ---------------- */
+/* ---------------- Master Motion Init (Critical First, Non-Critical Post-Paint) ---------------- */
 export function initMotionEngine() {
   syncPerfClass();
-  refreshIcons();
   initThemeToggle();
-  initSmoothScroll();
-  initWelcomeViewportObserver();
-  initWelcomeCanvas();
-  attachMagneticButtons(document);
-  attachMagneticCards(document);
+  refreshIcons();
+
+  scheduleAfterFirstPaint(() => {
+    initSmoothScroll();
+    initWelcomeViewportObserver();
+    initWelcomeCanvas();
+    attachMagneticButtons(document);
+    attachMagneticCards(document);
+  });
 }

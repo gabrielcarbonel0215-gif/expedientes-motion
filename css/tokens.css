@@ -10,8 +10,8 @@
   --surface-solid: #11141C;
   --surface-subtle: rgba(255, 255, 255, 0.035);
   --surface-hover: rgba(255, 255, 255, 0.068);
-  --surface-glass: rgba(11, 13, 18, 0.94);
-  --welcome-brand-bg: #07080D;
+  --surface-glass: rgba(11, 13, 18, 0.98);
+  --welcome-brand-bg: #0E1726;
 
   --text-primary: #F4F2EC;
   --text-secondary: #98A0B0;
@@ -86,8 +86,8 @@
   --surface-solid: #FFFFFF;
   --surface-subtle: rgba(11, 23, 42, 0.035);
   --surface-hover: rgba(11, 23, 42, 0.065);
-  --surface-glass: rgba(250, 248, 245, 0.96);
-  --welcome-brand-bg: #0B172A;
+  --surface-glass: rgba(250, 248, 245, 0.985);
+  --welcome-brand-bg: #0E1726;
 
   --text-primary: #0B172A;
   --text-secondary: #475569;

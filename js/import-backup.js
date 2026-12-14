@@ -9,7 +9,7 @@ import {
   undoLastImport
 } from './api.js';
 import { renderDuplicatesModal, renderPersonasGrid, showToast } from './ui.js';
-import { analyzeImportDuplicates, findDuplicateGroups, getTodayFormatted, parseWorkbookSheets, readExcelWorkbook } from './utils.js';
+import { analyzeImportDuplicates, ensureXlsxLoaded, findDuplicateGroups, getTodayFormatted, parseWorkbookSheets, readExcelWorkbook } from './utils.js';
 import { animateModalOpen, attachMagneticCards } from './motion.js';
 import {
   DELETE_PROFILE_PIN,
@@ -58,6 +58,7 @@ let onApplySyncFeedback = () => {};
 let pendingRestorePayload = null;
 
 function openImportModal() {
+  ensureXlsxLoaded().catch(() => {});
   state.pendingWorkbook = null;
   state.pendingImportRecords = [];
   excelFileInput.value = '';
