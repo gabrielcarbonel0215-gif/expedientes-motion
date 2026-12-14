@@ -36,9 +36,9 @@ export function refreshIcons() {
 export function getSavedTheme() {
   try {
     const val = localStorage.getItem(THEME_STORAGE_KEY);
-    return val === 'light' ? 'light' : 'dark';
+    return val === 'dark' ? 'dark' : 'light';
   } catch {
-    return 'dark';
+    return 'light';
   }
 }
 
@@ -280,6 +280,8 @@ export function animateKineticText(el) {
 /* ---------------- Welcome Entrance Stagger ---------------- */
 export function playWelcomeEntrance() {
   refreshIcons();
+  attachMagneticButtons();
+  attachMagneticCards();
   if (prefersReducedMotion() || !hasGsap()) return;
   const gsap = window.gsap;
   const cards = document.querySelectorAll('#personasGrid .persona-card');
@@ -287,7 +289,27 @@ export function playWelcomeEntrance() {
   const logo = document.querySelector('.welcome-brand-logo-wrap');
 
   if (logo) {
-    gsap.fromTo(logo, { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.8, ease: 'power3.out' });
+    gsap.killTweensOf(logo);
+    gsap.fromTo(
+      logo,
+      { opacity: 0, scale: 0.9, y: 12 },
+      {
+        opacity: 1,
+        scale: 1,
+        y: 0,
+        duration: 0.75,
+        ease: 'back.out(1.4)',
+        onComplete: () => {
+          gsap.to(logo, {
+            y: -7,
+            duration: 3.1,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut'
+          });
+        }
+      }
+    );
   }
   if (title) {
     animateKineticText(title);
@@ -295,8 +317,16 @@ export function playWelcomeEntrance() {
   if (cards.length) {
     gsap.fromTo(
       cards,
-      { opacity: 0.08, y: 18, scale: 0.97 },
-      { opacity: 1, y: 0, scale: 1, duration: 0.48, stagger: 0.04, ease: 'power3.out', clearProps: 'opacity,transform' }
+      { opacity: 0, y: 24, scale: 0.94 },
+      {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        duration: 0.56,
+        stagger: 0.055,
+        ease: 'back.out(1.45)',
+        clearProps: 'opacity,transform'
+      }
     );
   }
   refreshScrollChoreography();
@@ -372,35 +402,35 @@ export function attachMagneticCards(root = document) {
   });
 }
 
-/* ---------------- Vertical Shutter View Transition ---------------- */
-export function runViewTransition(swapFn, label = 'Ñiquen Sandoval') {
-  const curtain = document.getElementById('kineticCurtain');
-  const labelEl = document.getElementById('kineticCurtainLabel');
-  if (labelEl && label) labelEl.textContent = label;
+/* ---------------- Luminous Morph View Transition (No Black Curtain) ---------------- */
+export function runViewTransition(swapFn) {
+  scrollToTopInstant();
+  if (typeof swapFn === 'function') swapFn();
+  refreshIcons();
 
-  if (!curtain || prefersReducedMotion() || !hasGsap()) {
-    scrollToTopInstant();
-    if (typeof swapFn === 'function') swapFn();
-    refreshIcons();
-    return;
+  if (prefersReducedMotion() || !hasGsap()) return;
+  const gsap = window.gsap;
+  const bar = document.getElementById('scrollProgressBar');
+  const activeStage = document.querySelector('#appShell:not(.hidden), #welcomeScreen:not(.hidden)');
+
+  if (bar) {
+    gsap.fromTo(bar, { scaleX: 0, opacity: 1 }, { scaleX: 1, duration: 0.45, ease: 'power3.out' });
+    gsap.to(bar, { scaleX: 0, opacity: 0, duration: 0.35, delay: 0.35, ease: 'power2.in' });
   }
 
-  const gsap = window.gsap;
-  const tl = gsap.timeline();
-  tl.set(curtain, { opacity: 1, y: '104%' })
-    .to(curtain, { y: '0%', duration: 0.28, ease: 'power4.inOut' })
-    .add(() => {
-      scrollToTopInstant();
-      if (typeof swapFn === 'function') swapFn();
-      refreshIcons();
-    })
-    .to(curtain, { y: '-106%', duration: 0.36, ease: 'power4.inOut' })
-    .set(curtain, { opacity: 0, y: '-110%' });
+  if (activeStage) {
+    gsap.fromTo(
+      activeStage,
+      { opacity: 0.25, y: 18, scale: 0.985 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.48, ease: 'expo.out', clearProps: 'transform,opacity' }
+    );
+  }
 }
 
 export function playWorkspaceEntrance() {
   refreshIcons();
   attachMagneticButtons();
+  attachMagneticCards();
   if (prefersReducedMotion() || !hasGsap()) return;
   const gsap = window.gsap;
 
@@ -408,8 +438,8 @@ export function playWorkspaceEntrance() {
   if (kpis.length) {
     gsap.fromTo(
       kpis,
-      { opacity: 0, y: 18 },
-      { opacity: 1, y: 0, duration: 0.48, stagger: 0.055, ease: 'power3.out', clearProps: 'transform' }
+      { opacity: 0, y: 22, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.55, stagger: 0.06, ease: 'back.out(1.4)', clearProps: 'transform' }
     );
   }
   refreshScrollChoreography();
