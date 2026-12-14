@@ -295,7 +295,7 @@ export function bindAvatarEvents({ refreshActiveView, enterWorkspace, openAddPer
         openAvatarModal(card.dataset.personaId);
         return;
       }
-      onEnterWorkspace(card.dataset.personaId);
+      onEnterWorkspace(card.dataset.personaId, { sourceEl: card });
     }
   });
 
@@ -305,7 +305,7 @@ export function bindAvatarEvents({ refreshActiveView, enterWorkspace, openAddPer
     const card = e.target.closest('.persona-card[data-persona-id]');
     if (card) {
       e.preventDefault();
-      onEnterWorkspace(card.dataset.personaId);
+      onEnterWorkspace(card.dataset.personaId, { sourceEl: card });
     }
   });
 
@@ -420,7 +420,7 @@ export function bindAvatarEvents({ refreshActiveView, enterWorkspace, openAddPer
       return;
     }
     if (avatarDraft.tab === 'photo' && !avatarDraft.photoDataUrl && !avatarDraft.resetRequested) {
-      showToast('Elige una foto primero o selecciona Monograma/Ícono.', 'error');
+      showToast('Elige una foto primero o selecciona Monograma/Emoji.', 'error');
       return;
     }
     const saveBtn = document.getElementById('btnSaveAvatar');
