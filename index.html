@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Expedientes Judiciales — Motion Studio</title>
+<meta name="description" content="Gestor de expedientes judiciales del Estudio Jurídico Ñiquen Sandoval — Edición Motion Graphics." />
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+<link rel="stylesheet" href="css/tokens.css" />
+<link rel="stylesheet" href="css/motion.css" />
+<link rel="stylesheet" href="css/welcome.css" />
+<link rel="stylesheet" href="css/workspace.css" />
+<link rel="stylesheet" href="css/modals.css" />
+</head>
+<body>
+<div class="kinetic-curtain" id="kineticCurtain" aria-hidden="true">
+<div class="kinetic-curtain-badge">
+<span class="kinetic-curtain-dot" aria-hidden="true"></span>
+<span id="kineticCurtainLabel">Ñiquen Sandoval</span>
+</div>
+</div>
+<section class="welcome-screen" id="welcomeScreen" aria-label="Selector de encargado">
+<canvas id="welcomeMotionCanvas" aria-hidden="true"></canvas>
+<div class="welcome-brand-panel" aria-hidden="true">
+<div class="welcome-brand-logo-wrap">
+<img src="https://gabrielcarbonel0215-gif.github.io/expedientes-judiciales/assets/brand-logo-hq.png?v=20261212-5" alt="Estudio Jurídico Ñiquen Sandoval" class="welcome-brand-img" />
+<span class="welcome-brand-kicker">Motion Studio Edition</span>
+</div>
+</div>
+<div class="welcome-stage">
+<header class="welcome-topbar">
+<button type="button" class="btn-theme-toggle" id="btnToggleThemeWelcome" data-action="toggle-theme" title="Cambiar entre Motion Dark y Modo Claro">
+<span class="material-symbols-outlined" data-theme-toggle-icon aria-hidden="true">light_mode</span>
+<span data-theme-toggle-label>Modo Claro</span>
+</button>
+<button type="button" class="btn-welcome-edit" id="btnToggleWelcomeEdit" aria-pressed="false" title="Editar perfiles y avatares">
+<span class="material-symbols-outlined" id="btnToggleWelcomeEditIcon" aria-hidden="true">edit</span>
+<span id="btnToggleWelcomeEditText">Editar</span>
+</button>
+</header>
+<main class="welcome-container">
+<div class="welcome-header">
+<h1 class="welcome-title">¿Quién gestiona hoy?</h1>
+</div>
+<section class="personas-grid" id="personasGrid" aria-label="Perfiles del equipo"></section>
+</main>
+<footer class="welcome-cloud-bar">
+<button type="button" class="cloud-pill cloud-pill-action cloud-pill-admin" id="btnOpenAdminWelcome" title="Panel de Administrador" aria-label="Panel de Administrador">
+<span class="material-symbols-outlined" aria-hidden="true">settings</span>
+<span>Admin</span>
+</button>
+</footer>
+</div>
+</section>
+<div class="backdrop hidden" id="personaBackdrop" aria-hidden="true"></div>
+<div class="mini-modal hidden" id="addPersonaModal" role="dialog" aria-modal="true" aria-labelledby="addPersonaTitle">
+<div class="mini-modal-header">
+<h2 id="addPersonaTitle">Nuevo Encargado</h2>
+<button type="button" class="btn-icon-close" id="btnClosePersonaModal" aria-label="Cerrar">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+<line x1="18" y1="6" x2="6" y2="18"></line>
+<line x1="6" y1="6" x2="18" y2="18"></line>
+</svg>
+</button>
+</div>
+<form id="addPersonaForm" class="mini-modal-body">
+<div class="settings-card">
+<div class="field-item">
+<label for="persona_nombre">Nombre <span class="req">*</span></label>
+<input type="text" id="persona_nombre" name="nombre" placeholder="Ej: Ana María" required />
+</div>
+<div class="field-item">
+<label for="persona_rol">Cargo o subtítulo</label>
+<input type="text" id="persona_rol" name="rol" placeholder="Ej: Encargado de procesos" />
+</div>
+</div>
+<div class="mini-modal-footer">
+<button type="button" class="btn-secondary" id="btnCancelPersonaModal">Cancelar</button>
+<button type="submit" class="btn-primary">Agregar</button>
+</div>
+</form>
+</div>
+<div class="app-shell hidden" id="appShell">
+<header class="topbar">
+<div class="topbar-inner">
+<div class="topbar-left">
+<button type="button" class="btn-sidebar-toggle" id="btnToggleSidebar" aria-label="Mostrar especialidades">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+<rect x="3" y="3" width="18" height="18" rx="3"></rect>
+<line x1="9" y1="3" x2="9" y2="21"></line>
+</svg>
+</button>
+<div class="brand">
+<button type="button" class="brand-back-btn" id="btnBrandBack" title="Volver al selector de personas" aria-label="Volver al selector de personas">
+<span class="brand-chevron" aria-hidden="true">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="15 18 9 12 15 6"></polyline>
+</svg>
+</span>
+</button>
+<button type="button" class="brand-title-btn" id="btnBrandTitleBack" title="Volver al selector de personas">
+<h1 class="brand-title">Expedientes</h1>
+</button>
+<div class="sync-status is-synced hidden" id="syncStatus" aria-hidden="true">
+<span class="sync-dot" id="syncDot"></span>
+<span class="sync-mini-spinner hidden" id="syncSpinner"></span>
+<span id="syncStatusText">En línea</span>
+</div>
+</div>
+</div>
+<div class="topbar-actions">
+<div class="owner-switcher" id="personaSwitcher">
+<div class="owner-tray" id="personaDropdown" aria-hidden="true" style="max-width: 0px;">
+<div class="owner-tray-inner" id="personaDropdownList"></div>
+</div>
+<button
+type="button"
+class="owner-active-btn"
+id="btnSwitchPersona"
+title="Cambiar de encargado"
+aria-expanded="false"
+aria-controls="personaDropdown"
+>
+<svg class="owner-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<polyline points="15 18 9 12 15 6"></polyline>
+</svg>
+<span class="owner-av" id="activePersonaAvatar">G</span>
+<span class="owner-name" id="activePersonaName">Gabriel</span>
+<span class="owner-count" id="activePersonaCount">0</span>
+</button>
+</div>
+<button type="button" class="btn-theme-toggle" id="btnToggleThemeTopbar" data-action="toggle-theme" title="Cambiar tema">
+<span class="material-symbols-outlined" data-theme-toggle-icon aria-hidden="true">light_mode</span>
+</button>
+<button type="button" class="btn-secondary btn-import-top" id="btnImportExcel" title="Importar desde Excel o CSV">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+<polyline points="17 8 12 3 7 8"></polyline>
+<line x1="12" y1="3" x2="12" y2="15"></line>
+</svg>
+<span>Importar Excel</span>
+</button>
+<div class="mode-segmented" id="modeSegmented" role="tablist" aria-label="Modo de visualización">
+<button type="button" class="mode-btn active" id="btnModeRead" data-mode="read" role="tab" aria-selected="true">Lectura</button>
+<button type="button" class="mode-btn" id="btnModeEdit" data-mode="edit" role="tab" aria-selected="false">Editor</button>
+</div>
+<button type="button" class="btn-ghost btn-clear-list" id="btnClearList" title="Vaciar lista local">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="3 6 5 6 21 6"></polyline>
+<path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+</svg>
+</button>
+<button type="button" class="btn-ghost btn-clear-list btn-admin-topbar" id="btnOpenAdminTopbar" title="Panel de Administrador" aria-label="Panel de Administrador">
+<span class="material-symbols-outlined" aria-hidden="true">settings</span>
+</button>
+<button type="button" class="btn-primary" id="btnNewExpediente">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+<line x1="12" y1="5" x2="12" y2="19"></line>
+<line x1="5" y1="12" x2="19" y2="12"></line>
+</svg>
+<span>Nuevo Expediente</span>
+</button>
+</div>
+</div>
+</header>
+<div class="app-layout">
+<div class="sidebar-backdrop hidden" id="sidebarBackdrop"></div>
+<aside class="sidebar" id="sidebar" aria-label="Navegación de expedientes">
+<div class="sidebar-scroll">
+<div class="sidebar-heading">Especialidades</div>
+<nav class="sidebar-nav" id="sidebarNav">
+</nav>
+</div>
+<div class="sidebar-footer">
+<div class="sidebar-sync-status is-synced" id="sidebarSyncStatus" aria-live="polite">
+<span class="sync-dot" aria-hidden="true"></span>
+<span class="sync-mini-spinner hidden" id="sidebarSyncSpinner" aria-hidden="true"></span>
+<span id="sidebarSyncText">En línea</span>
+</div>
+<span class="sidebar-sync-meta" id="sidebarSyncMeta">Sincronizado</span>
+</div>
+</aside>
+<main class="workspace">
+<div class="workspace-header">
+<div>
+<h2 class="workspace-title" id="workspaceTitle">Todas las especialidades</h2>
+<p class="workspace-subtitle" id="workspaceSubtitle">Gestionando procesos de Gabriel</p>
+</div>
+</div>
+<section class="kpi-grid" aria-label="Resumen de expedientes">
+<article class="kpi-card" data-magnetic="kpi">
+<div class="card-spotlight" aria-hidden="true"></div>
+<span class="kpi-label">Total de Expedientes</span>
+<div class="kpi-value" id="kpiTotal">0</div>
+</article>
+<article class="kpi-card kpi-card-status" data-magnetic="kpi">
+<div class="card-spotlight" aria-hidden="true"></div>
+<span class="kpi-label">Pendientes</span>
+<div class="kpi-value" id="kpiPendientes">0</div>
+</article>
+<article class="kpi-card kpi-card-status" data-magnetic="kpi">
+<div class="card-spotlight" aria-hidden="true"></div>
+<span class="kpi-label">Revisados</span>
+<div class="kpi-value" id="kpiRevisados">0</div>
+</article>
+<article class="kpi-card kpi-card-status" data-magnetic="kpi">
+<div class="card-spotlight" aria-hidden="true"></div>
+<span class="kpi-label">Sin Revisar</span>
+<div class="kpi-value" id="kpiSinRevisar">0</div>
+</article>
+</section>
+<section class="toolbar" aria-label="Búsqueda y filtros">
+<div class="search-box">
+<svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="11" cy="11" r="8"></circle>
+<line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+</svg>
+<input
+type="search"
+id="searchInput"
+class="search-input"
+placeholder="Buscar por expediente, demandante, demandado, materia o juzgado..."
+autocomplete="off"
+/>
+<button type="button" class="search-clear hidden" id="btnClearSearch" aria-label="Limpiar búsqueda">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+<line x1="18" y1="6" x2="6" y2="18"></line>
+<line x1="6" y1="6" x2="18" y2="18"></line>
+</svg>
+</button>
+</div>
+<div class="toolbar-controls">
+<div class="segmented-control" role="tablist" aria-label="Filtrar por estado">
+<button type="button" class="segment-btn active" data-filter="todos" role="tab" aria-selected="true">Todos</button>
+<button type="button" class="segment-btn" data-filter="pendientes" role="tab" aria-selected="false">Pendientes</button>
+<button type="button" class="segment-btn" data-filter="revisados" role="tab" aria-selected="false">Revisados</button>
+<button type="button" class="segment-btn" data-filter="sin_revisar" role="tab" aria-selected="false">Sin revisar</button>
+</div>
+<button type="button" class="btn-duplicates-pill hidden" id="btnDuplicatesPill" title="Revisar y limpiar expedientes duplicados">
+<span id="duplicatesPillLabel">⚠️ 0 duplicados</span>
+</button>
+<button type="button" class="btn-sort-toggle" id="btnToggleSort" title="Cambiar orden de la tabla">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<line x1="3" y1="6" x2="21" y2="6"></line>
+<line x1="6" y1="12" x2="18" y2="12"></line>
+<line x1="9" y1="18" x2="15" y2="18"></line>
+</svg>
+<span id="sortToggleLabel">Más completos primero</span>
+</button>
+</div>
+</section>
+<div class="loading-bar hidden" id="loadingBar">
+<div class="spinner"></div>
+<span>Sincronizando expedientes...</span>
+</div>
+<section class="table-card" aria-label="Lista de expedientes">
+<div class="table-responsive">
+<table class="expedientes-table">
+<thead>
+<tr>
+<th>Expediente y materia</th>
+<th>Partes procesales</th>
+<th>Juzgado / Especialista</th>
+<th>Actuaciones</th>
+<th class="th-right col-estado-revision">Estado y revisión</th>
+<th class="th-center col-row-actions">Editar</th>
+</tr>
+</thead>
+<tbody id="tableBody">
+</tbody>
+</table>
+</div>
+<div class="mobile-cards" id="mobileCards">
+</div>
+<div class="empty-state hidden" id="emptyState">
+<div class="empty-icon" aria-hidden="true">
+<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+<polyline points="14 2 14 8 20 8"></polyline>
+<line x1="9" y1="15" x2="15" y2="15"></line>
+</svg>
+</div>
+<h3 id="emptyStateTitle">No hay expedientes registrados</h3>
+<p id="emptyStateText">Importa tu archivo de Excel o crea un nuevo expediente para comenzar.</p>
+<div class="empty-actions" id="emptyStateActions">
+<button type="button" class="btn-secondary" id="btnEmptyImport">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+<polyline points="17 8 12 3 7 8"></polyline>
+<line x1="12" y1="3" x2="12" y2="15"></line>
+</svg>
+<span>Importar desde Excel</span>
+</button>
+<button type="button" class="btn-primary" id="btnEmptyNew">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+<line x1="12" y1="5" x2="12" y2="19"></line>
+<line x1="5" y1="12" x2="19" y2="12"></line>
+</svg>
+<span>Nuevo Expediente</span>
+</button>
+</div>
+</div>
+</section>
+</main>
+</div>
+<button type="button" class="fab-mobile" id="fabMobile" aria-label="Nuevo Expediente">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+<line x1="12" y1="5" x2="12" y2="19"></line>
+<line x1="5" y1="12" x2="19" y2="12"></line>
+</svg>
+</button>
+<button type="button" class="ai-fab" id="aiFab" aria-label="Abrir Asistente IA" aria-expanded="false" aria-controls="aiPanel" title="Asistente Jurídico IA">
+<span id="aiFabIconOpen" class="ai-fab-star" aria-hidden="true">
+<svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+<defs>
+<linearGradient id="gemini-grad-bubble" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+<stop offset="0%" stop-color="#EA4335"></stop>
+<stop offset="32%" stop-color="#FBBC04"></stop>
+<stop offset="65%" stop-color="#34A853"></stop>
+<stop offset="100%" stop-color="#4285F4"></stop>
+</linearGradient>
+<radialGradient id="gemini-blue-bubble" cx="80%" cy="25%" r="65%">
+<stop offset="0%" stop-color="#4285F4"></stop>
+<stop offset="100%" stop-color="#4285F4" stop-opacity="0"></stop>
+</radialGradient>
+</defs>
+<path d="M14 0C14 7.732 7.732 14 0 14C7.732 14 14 20.268 14 28C14 20.268 20.268 14 28 14C20.268 14 14 7.732 14 0Z" fill="url(#gemini-grad-bubble)"></path>
+<path d="M14 0C14 7.732 7.732 14 0 14C7.732 14 14 20.268 14 28C14 20.268 20.268 14 28 14C20.268 14 14 7.732 14 0Z" fill="url(#gemini-blue-bubble)"></path>
+</svg>
+</span>
+<span id="aiFabIconClose" class="material-symbols-outlined hidden" aria-hidden="true">keyboard_arrow_down</span>
+</button>
+<aside class="ai-panel hidden" id="aiPanel" role="dialog" aria-label="Asistente Jurídico IA">
+<div class="ai-panel-header">
+<div class="ai-panel-header-actions">
+<button type="button" class="ai-icon-btn" id="btnAiClear" title="Limpiar conversación" aria-label="Limpiar conversación">
+<span class="material-symbols-outlined" aria-hidden="true">delete_sweep</span>
+</button>
+<button type="button" class="ai-icon-btn" id="btnAiClose" title="Minimizar asistente" aria-label="Cerrar asistente">
+<span class="material-symbols-outlined" aria-hidden="true">close</span>
+</button>
+</div>
+</div>
+<div class="ai-messages" id="aiMessages" aria-live="polite"></div>
+<div class="ai-composer-wrap">
+<form class="ai-input-bar" id="aiChatForm">
+<textarea
+id="aiInput"
+class="ai-input"
+rows="1"
+placeholder="Consulta sobre tus expedientes..."
+maxlength="2000"
+aria-label="Escribe tu consulta para el asistente IA"
+></textarea>
+<div class="ai-composer-footer">
+<button type="button" class="ai-icon-btn" id="btnAiAttach" title="Elegir expediente de contexto" aria-label="Adjuntar expediente">
+<span class="material-symbols-outlined" aria-hidden="true">add</span>
+</button>
+<div class="ai-composer-right">
+<div id="aiContextDropdown" class="ai-context-dropdown">
+<button
+id="aiContextTrigger"
+type="button"
+role="combobox"
+aria-haspopup="listbox"
+aria-expanded="false"
+aria-controls="aiContextListbox"
+aria-label="Contexto de expedientes"
+class="ai-context-trigger"
+>
+<span class="ai-context-dot" aria-hidden="true"></span>
+<span id="aiContextLabel" class="ai-context-label">Todos los expedientes</span>
+<span id="aiContextChevron" class="material-symbols-outlined ai-context-chevron" aria-hidden="true">expand_more</span>
+</button>
+<ul id="aiContextListbox" role="listbox" aria-label="Seleccionar contexto" class="ai-context-listbox hidden"></ul>
+</div>
+<button type="submit" class="ai-send-btn" id="btnAiSend" aria-label="Enviar consulta" title="Enviar">
+<span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span>
+</button>
+</div>
+</div>
+</form>
+</div>
+</aside>
+</div>
+<div class="backdrop hidden" id="modalBackdrop" aria-hidden="true"></div>
+<div class="wide-modal hidden" id="expedienteModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<div class="wide-modal-header">
+<div class="wide-modal-heading">
+<div class="wide-modal-title-row">
+<h2 id="modalTitle">Nuevo Expediente</h2>
+<span class="specialty-badge" id="modalSpecialtyBadge">Otros</span>
+</div>
+<p class="wide-modal-subtitle" id="modalSubtitle">Completa los datos del proceso judicial</p>
+</div>
+<div class="wide-modal-header-right">
+<div class="header-toggles">
+<label class="header-toggle-pill">
+<span>Revisado</span>
+<span class="ios-switch">
+<input type="checkbox" id="field_revisado" name="revisado" />
+<span class="ios-slider"></span>
+</span>
+</label>
+<label class="header-toggle-pill">
+<span>Pendiente</span>
+<span class="ios-switch ios-switch-amber">
+<input type="checkbox" id="field_pendiente" name="pendiente" />
+<span class="ios-slider"></span>
+</span>
+</label>
+<label class="header-toggle-pill">
+<span>Archivado</span>
+<span class="ios-switch ios-switch-slate">
+<input type="checkbox" id="field_archivado" name="archivado" />
+<span class="ios-slider"></span>
+</span>
+</label>
+</div>
+<button type="button" class="btn-icon-close" id="btnCloseModal" aria-label="Cerrar ventana">
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+<line x1="18" y1="6" x2="6" y2="18"></line>
+<line x1="6" y1="6" x2="18" y2="18"></line>
+</svg>
+</button>
+</div>
+</div>
+<form id="expedienteForm" class="wide-modal-form">
+<input type="hidden" id="field_id" name="id" />
+<div class="wide-modal-body">
+<section class="settings-section">
+<h3 class="settings-section-title">Datos del Proceso</h3>
+<div class="settings-card settings-grid-2">
+<div class="field-item">
+<label for="field_expediente">Número de Expediente <span class="req">*</span></label>
+<input type="text" id="field_expediente" name="expediente" placeholder="Ej: 00011-2023-0-0102-JR-LA-02" required />
+<div class="exp-dup-warnings hidden" id="expDupWarnings" aria-live="polite"></div>
+</div>
+<div class="field-item">
+<label for="field_especialidad">Especialidad</label>
+<select id="field_especialidad" name="especialidad">
+<option value="Laboral">Laboral</option>
+<option value="Civil">Civil</option>
+<option value="Familia">Familia</option>
+<option value="Penal">Penal</option>
+<option value="Contencioso Adm.">Contencioso Adm.</option>
+<option value="Constitucional">Constitucional</option>
+<option value="Otros">Otros</option>
+</select>
+</div>
+<div class="field-item">
+<label for="field_materia">Materia específica <span class="req">*</span></label>
+<input type="text" id="field_materia" name="materia" placeholder="Ej: DERECHOS LABORALES" required />
+</div>
+<div class="field-item">
+<label for="field_juzgado_sala">Juzgado / Sala</label>
+<input type="text" id="field_juzgado_sala" name="juzgado_sala" placeholder="Ej: 2° SALA LABORAL" />
+</div>
+<div class="field-item">
+<label for="field_especialista_legal">Especialista/Fiscal</label>
+<input type="text" id="field_especialista_legal" name="especialista_legal" placeholder="Nombre del especialista/fiscal" />
+</div>
+<div class="field-item">
+<label for="field_grupo">Carpeta / Sección</label>
+<select id="field_grupo" name="grupo">
+<option value="">Ninguna</option>
+</select>
+</div>
+</div>
+</section>
+<section class="settings-section">
+<h3 class="settings-section-title">Partes Procesales</h3>
+<div class="settings-card settings-grid-2">
+<div class="field-item">
+<label for="field_demandante">Demandante/Agraviado</label>
+<input type="text" id="field_demandante" name="demandante" placeholder="Nombre del demandante o agraviado" />
+</div>
+<div class="field-item">
+<label for="field_demandado">Demandado/Imputado</label>
+<input type="text" id="field_demandado" name="demandado" placeholder="Nombre del demandado o imputado" />
+</div>
+<div class="field-item field-span-2">
+<span class="field-label-text">Patrocinamos a:</span>
+<div class="patrocinado-segmented" id="patrocinadoSegmented" role="radiogroup" aria-label="Patrocinamos a">
+<label class="patrocinado-option">
+<input type="radio" name="patrocinado" value="" checked />
+<span class="patrocinado-btn">Sin definir</span>
+</label>
+<label class="patrocinado-option">
+<input type="radio" name="patrocinado" value="demandante" />
+<span class="patrocinado-btn">Demandante/Agraviado</span>
+</label>
+<label class="patrocinado-option">
+<input type="radio" name="patrocinado" value="demandado" />
+<span class="patrocinado-btn">Demandado/Imputado</span>
+</label>
+</div>
+</div>
+<div class="field-item field-span-2">
+<label for="field_telefono_demandante">Teléfono del Demandante/Agraviado</label>
+<div class="phone-input-group">
+<input type="tel" id="field_telefono_demandante" name="telefono_demandante" placeholder="Ej: 987654321" />
+<button type="button" class="btn-inline-action hidden" id="modalCopyPhone" title="Copiar teléfono">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+</svg>
+<span>Copiar</span>
+</button>
+<a class="btn-inline-action btn-inline-wa hidden" id="modalWhatsapp" target="_blank" rel="noopener noreferrer" title="Abrir WhatsApp">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+</svg>
+<span>WhatsApp</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+<section class="settings-section">
+<h3 class="settings-section-title">Último Seguimiento</h3>
+<div class="settings-card settings-grid-2">
+<div class="field-item">
+<label for="field_ultima_resolucion">Última Resolución</label>
+<input type="text" id="field_ultima_resolucion" name="ultima_resolucion" placeholder="Ej: Res. 16" />
+</div>
+<div class="field-item">
+<label for="field_fecha_ultima">Fecha de Última Resolución</label>
+<input type="text" id="field_fecha_ultima" name="fecha_ultima" class="date-input" placeholder="DD/MM/YYYY" maxlength="10" />
+</div>
+<div class="field-item field-span-2">
+<label for="field_fecha_revision">Fecha de Revisión</label>
+<div class="date-today-group">
+<input type="text" id="field_fecha_revision" name="fecha_revision" class="date-input" placeholder="DD/MM/YYYY" maxlength="10" />
+<button type="button" class="btn-inline-today" id="btnFechaHoy">Hoy</button>
+</div>
+</div>
+<div class="field-item field-span-2">
+<label for="field_notas">Notas / Observaciones</label>
+<textarea id="field_notas" name="notas" rows="3" placeholder="Observaciones del caso, escritos pendientes o recordatorios..."></textarea>
+</div>
+</div>
+</section>
+</div>
+<div class="wide-modal-footer">
+<div class="footer-left" id="modalDeleteZone">
+<button type="button" class="btn-danger-ghost" id="btnAskDelete">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<polyline points="3 6 5 6 21 6"></polyline>
+<path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+</svg>
+<span>Eliminar</span>
+</button>
+<div class="delete-confirm hidden" id="deleteConfirm">
+<span>¿Confirmar?</span>
+<button type="button" class="btn-secondary btn-sm" id="btnCancelDelete">No</button>
+<button type="button" class="btn-danger btn-sm" id="btnConfirmDelete">Sí, eliminar</button>
+</div>
+</div>
+<div class="footer-right">
+<button type="button" class="btn-secondary" id="btnCancelModal">Cancelar</button>
+<button type="submit" class="btn-primary" id="btnSubmitModal">Guardar cambios</button>
+</div>
+</div>
+</form>
+</div>
+<div class="toast hidden" id="toast" role="status" aria-live="polite">
+<span class="toast-text" id="toastText"></span>
+<button type="button" class="toast-action-btn hidden" id="toastActionBtn"></button>
+<span class="toast-progress" id="toastProgress" aria-hidden="true"></span>
+</div>
+<div class="backdrop hidden" id="importBackdrop" aria-hidden="true"></div>
+<div class="mini-modal import-modal hidden" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+<div class="mini-modal-header">
+<h2 id="importModalTitle">Importar desde Excel</h2>
+<button type="button" class="btn-icon-close" id="btnCloseImportModal" aria-label="Cerrar">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+<line x1="18" y1="6" x2="6" y2="18"></line>
+<line x1="6" y1="6" x2="18" y2="18"></line>
+</svg>
+</button>
+</div>
+<div class="mini-modal-body">
+<div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Seleccionar o arrastrar archivo Excel">
+<input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" class="hidden" />
+<div class="drop-zone-icon" aria-hidden="true">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+<polyline points="14 2 14 8 20 8"></polyline>
+<path d="M12 18v-6"></path>
+<path d="M9.5 14.5 12 12l2.5 2.5"></path>
+</svg>
+</div>
+<div class="drop-zone-text">Arrastra tu archivo Excel aquí</div>
+<div class="drop-zone-subtext">Formatos soportados: .xlsx, .xls, .csv</div>
+</div>
+<div class="import-summary hidden" id="importSummary">
+<div class="import-file-badge">
+<span class="import-file-name" id="importFileName"></span>
+<span class="import-file-count" id="importFileCount"></span>
+</div>
+<div class="import-sheet-box hidden" id="importSheetGroup">
+<label for="importSheetSelect">Pestaña / Hoja del Excel</label>
+<select id="importSheetSelect"></select>
+</div>
+<div class="import-dup-banner hidden" id="importDupBanner" aria-live="polite"></div>
+<div class="import-options">
+<label class="import-option-row">
+<input type="radio" name="importMode" value="skip" checked />
+<div>
+<strong>Solo agregar nuevos (recomendado)</strong>
+<span>Agrega únicamente los que no existen y nunca toca ni sobrescribe los ya guardados</span>
+</div>
+</label>
+<label class="import-option-row">
+<input type="radio" name="importMode" value="fill_empty" />
+<div>
+<strong>Agregar nuevos y completar datos vacíos</strong>
+<span>En los existentes solo rellena campos en blanco sin borrar notas ni estados revisados</span>
+</div>
+</label>
+</div>
+</div>
+<div class="mini-modal-footer">
+<button type="button" class="btn-secondary" id="btnCancelImportModal">Cancelar</button>
+<button type="button" class="btn-primary" id="btnConfirmImport" disabled>Importar</button>
+</div>
+</div>
+</div>
+<div class="backdrop hidden" id="clearBackdrop" aria-hidden="true"></div>
+<div class="mini-modal hidden" id="clearListModal" role="dialog" aria-modal="true" aria-labelledby="clearModalTitle">
+<div class="mini-modal-header">
+<h2 id="clearModalTitle">Vaciar lista</h2>
+<button type="button" class="btn-icon-close" id="btnCloseClearModal" aria-label="Cerrar">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+<line x1="18" y1="6" x2="6" y2="18"></line>
+<line x1="6" y1="6" x2="18" y2="18"></line>
+</svg>
+</button>
+</div>
+<div class="mini-modal-body">
+<p class="clear-modal-text" id="clearModalText">¿Seguro que deseas vaciar todos los expedientes de esta lista? Podrás volver a cargar un archivo Excel cuando quieras.</p>
+<div class="mini-modal-footer">
+<button type="button" class="btn-secondary" id="btnCancelClearModal">Cancelar</button>
+<button type="button" class="btn-danger btn-danger-lg" id="btnConfirmClearList">Vaciar lista</button>
+</div>
+</div>
+</div>
+<div class="backdrop hidden" id="deletePersonaBackdrop" aria-hidden="true"></div>
+<div class="mini-modal hidden" id="deletePersonaModal" role="dialog" aria-modal="true" aria-labelledby="deletePersonaTitle">
+<div class="mini-modal-header">
+<h2 id="deletePersonaTitle">¿Eliminar perfil?</h2>
+<button type="button" class="btn-icon-close" id="btnCloseDeletePersonaModal" aria-label="Cerrar">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+<line x1="18" y1="6" x2="6" y2="18"></line>
+<line x1="6" y1="6" x2="18" y2="18"></line>
+</svg>
+</button>
+</div>
+<form id="deletePersonaForm" class="mini-modal-body">
+<p class="clear-modal-text" id="deletePersonaWarning">También se eliminarán sus expedientes asociados.</p>
+<div class="settings-card delete-pin-card">
+<div class="field-item">
+<label for="delete_persona_pin">PIN de seguridad <span class="req">*</span></label>
+<input
+type="password"
+id="delete_persona_pin"
+name="pin"
+inputmode="numeric"
+placeholder="Ingresa el PIN"
+autocomplete="off"
+required
+/>
+<p class="field-error hidden" id="deletePersonaError">Contraseña incorrecta</p>
+</div>
+</div>
+<div class="mini-modal-footer">
+<button type="button" class="btn-secondary" id="btnCancelDeletePersona">Cancelar</button>
+<button type="submit" class="btn-danger btn-danger-lg" id="btnConfirmDeletePersona">Eliminar</button>
+</div>
+</form>
+</div>
+<div class="backdrop hidden" id="grupoBackdrop" aria-hidden="true"></div>
+<div class="mini-modal hidden" id="addGrupoModal" role="dialog" aria-modal="true" aria-labelledby="addGrupoTitle">
+<div class="mini-modal-header">
+<h2 id="addGrupoTitle">Nueva Sección</h2>
+<button type="button" class="btn-icon-close" id="btnCloseGrupoModal" aria-label="Cerrar">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+<line x1="18" y1="6" x2="6" y2="18"></line>
+<line x1="6" y1="6" x2="18" y2="18"></line>
+</svg>
+</button>
+</div>
+<form id="addGrupoForm" class="mini-modal-body">
+<div class="settings-card">
+<div class="field-item">
+<label for="grupo_nombre">Nombre de la sección o carpeta <span class="req">*</span></label>
+<input type="text" id="grupo_nombre" name="nombre" placeholder="Ej: AVITRASA, Clientes VIP..." required />
+</div>
+</div>
+<div class="mini-modal-footer">
+<button type="button" class="btn-secondary" id="btnCancelGrupoModal">Cancelar</button>
+<button type="submit" class="btn-primary">Agregar</button>
+</div>
+</form>
+</div>
+<div class="backdrop hidden" id="editorPinBackdrop" aria-hidden="true"></div>
+<div class="mini-modal hidden" id="editorPinModal" role="dialog" aria-modal="true" aria-labelledby="editorPinTitle">
+<div class="mini-modal-header">
+<h2 id="editorPinTitle">Modo Editor</h2>
+<button type="button" class="btn-icon-close" id="btnCloseEditorPinModal" aria-label="Cerrar">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+<line x1="18" y1="6" x2="6" y2="18"></line>
+<line x1="6" y1="6" x2="18" y2="18"></line>
+</svg>
+</button>
+</div>
+<form id="editorPinForm" class="mini-modal-body">
+<p class="clear-modal-text" id="editorPinSubtitle">Ingresa la contraseña de este perfil para habilitar la edición.</p>
+<div class="settings-card delete-pin-card">
+<div class="field-item">
+<label for="editor_pin_input">Contraseña <span class="req">*</span></label>
+<input
+type="password"
+id="editor_pin_input"
+name="pin"
+inputmode="numeric"
+placeholder="Ingresa tu PIN"
+autocomplete="off"
+required
+/>
+<p class="field-error hidden" id="editorPinError">Contraseña incorrecta</p>
+</div>
+</div>
+<div class="mini-modal-footer">
+<button type="button" class="btn-secondary" id="btnCancelEditorPin">Cancelar</button>
+<button type="submit" class="btn-primary" id="btnConfirmEditorPin">Desbloquear</button>
+</div>
+</form>
+</div>
+<div class="backdrop hidden" id="avatarBackdrop" aria-hidden="true"></div>
+<div class="mini-modal avatar-modal hidden" id="avatarModal" role="dialog" aria-modal="true" aria-labelledby="avatarModalTitle">
+<div class="avatar-studio-header">
+<h2 id="avatarModalTitle">Personalizar avatar</h2>
+<button type="button" class="avatar-studio-close" id="btnCloseAvatarModal" aria-label="Cerrar diálogo">
+<span class="material-symbols-outlined" aria-hidden="true">close</span>
+</button>
+</div>
+<div class="avatar-studio-grid">
+<div class="avatar-studio-left">
+<section aria-label="Vista previa del avatar" class="avatar-preview-stage">
+<div class="avatar-preview-circle" id="avatarPreviewCircle">G</div>
+<div class="avatar-preview-name" id="avatarPreviewName">Gabriel</div>
+</section>
+<label class="avatar-field">
+<span class="avatar-section-label">Nombre</span>
+<input
+type="text"
+id="avatarNameInput"
+class="avatar-studio-input"
+maxlength="40"
+placeholder="Tu nombre"
+/>
+</label>
+<section aria-label="Color de fondo" class="avatar-swatch-section">
+<span class="avatar-section-label">Fondo pastel</span>
+<div class="avatar-pastel-grid" id="avatarPastelPalette"></div>
+</section>
+</div>
+<div class="avatar-studio-right">
+<div class="avatar-segmented" id="avatarModeSegmented" role="tablist" aria-label="Modo de avatar">
+<button type="button" class="avatar-tab-btn" data-avatar-tab="photo" role="tab" aria-selected="false">Foto</button>
+<button type="button" class="avatar-tab-btn" data-avatar-tab="monogram" role="tab" aria-selected="false">Monograma</button>
+<button type="button" class="avatar-tab-btn active" data-avatar-tab="emoji" role="tab" aria-selected="true">Ícono</button>
+</div>
+<div class="avatar-tab-panel hidden" id="avatarTabPhoto" role="tabpanel">
+<input type="file" id="avatarFileInput" accept="image/*" class="hidden" />
+<div class="avatar-photo-drop">
+<span class="material-symbols-outlined avatar-photo-icon" aria-hidden="true">photo_camera</span>
+<div class="avatar-photo-copy">
+<strong>Sube una foto de perfil</strong>
+<span>JPG o PNG cuadrado, máximo 5 MB</span>
+</div>
+<button type="button" class="btn-avatar-select-file" id="btnChooseAvatarPhoto">
+Seleccionar archivo
+</button>
+</div>
+</div>
+<div class="avatar-tab-panel hidden" id="avatarTabMonogram" role="tabpanel">
+<label class="avatar-field">
+<span class="avatar-section-label">Iniciales del monograma</span>
+<input
+type="text"
+id="avatarMonogramInput"
+class="avatar-studio-input avatar-monogram-input"
+maxlength="2"
+placeholder="Ej. AD"
+aria-describedby="monogram-hint"
+/>
+<span id="monogram-hint" class="avatar-field-hint">Ingresa 1 o 2 letras para tu avatar</span>
+</label>
+</div>
+<div class="avatar-tab-panel" id="avatarTabEmoji" role="tabpanel">
+<span class="avatar-section-label">Elige un ícono o emoji</span>
+<div class="avatar-emoji-grid" id="avatarEmojiGrid" role="listbox" aria-label="Lista de íconos"></div>
+<div class="avatar-custom-emoji-wrap">
+<span class="material-symbols-outlined avatar-custom-emoji-icon" aria-hidden="true">add_reaction</span>
+<input
+type="text"
+id="avatarCustomEmoji"
+class="avatar-custom-emoji-input"
+maxlength="8"
+placeholder="O escribe cualquier emoji..."
+aria-label="O escribe cualquier emoji"
+/>
+</div>
+</div>
+</div>
+</div>
+<div class="avatar-studio-footer">
+<button type="button" class="btn-avatar-reset" id="btnResetAvatar">
+<span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
+<span>Restablecer</span>
+</button>
+<div class="avatar-footer-actions">
+<button type="button" class="btn-secondary" id="btnCancelAvatar">Cancelar</button>
+<button type="button" class="btn-primary btn-avatar-save" id="btnSaveAvatar">Guardar avatar</button>
+</div>
+</div>
+</div>
+<div class="backdrop hidden" id="duplicatesBackdrop" aria-hidden="true"></div>
+<div class="mini-modal duplicates-modal hidden" id="duplicatesModal" role="dialog" aria-modal="true" aria-labelledby="duplicatesModalTitle">
+<div class="mini-modal-header duplicates-modal-header">
+<div>
+<h2 id="duplicatesModalTitle">Expedientes duplicados</h2>
+<p class="duplicates-modal-subtitle" id="duplicatesModalSubtitle">Agrupados por número de expediente</p>
+</div>
+<div class="duplicates-header-actions">
+<button type="button" class="btn-clean-duplicates hidden" id="btnCleanAllDuplicates">
+Limpiar todos (conservar el más completo)
+</button>
+<button type="button" class="btn-icon-close" id="btnCloseDuplicatesModal" aria-label="Cerrar">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+<line x1="18" y1="6" x2="6" y2="18"></line>
+<line x1="6" y1="6" x2="18" y2="18"></line>
+</svg>
+</button>
+</div>
+</div>
+<div class="mini-modal-body duplicates-modal-body" id="duplicatesListContainer">
+</div>
+</div>
+<div class="backdrop hidden" id="restoreBackupBackdrop" aria-hidden="true"></div>
+<div class="mini-modal hidden" id="restoreBackupModal" role="dialog" aria-modal="true" aria-labelledby="restoreBackupTitle">
+<div class="mini-modal-header">
+<h2 id="restoreBackupTitle">Restaurar respaldo completo</h2>
+<button type="button" class="btn-icon-close" id="btnCloseRestoreBackupModal" aria-label="Cerrar">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+<line x1="18" y1="6" x2="6" y2="18"></line>
+<line x1="6" y1="6" x2="18" y2="18"></line>
+</svg>
+</button>
+</div>
+<form id="restoreBackupForm" class="mini-modal-body">
+<p class="clear-modal-text">Selecciona tu archivo <code>.json</code> de respaldo para restaurar todos los perfiles, avatares, secciones y expedientes.</p>
+<div class="settings-card delete-pin-card">
+<div class="field-item">
+<label for="restore_backup_file">Archivo de respaldo (.json) <span class="req">*</span></label>
+<input type="file" id="restore_backup_file" accept=".json,application/json" required />
+<p class="restore-file-summary hidden" id="restoreFileSummary"></p>
+</div>
+<div class="field-item" style="margin-top: 12px;">
+<label for="restore_backup_pin">PIN de seguridad <span class="req">*</span></label>
+<input
+type="password"
+id="restore_backup_pin"
+name="pin"
+inputmode="numeric"
+placeholder="Ingresa el PIN"
+autocomplete="off"
+required
+/>
+<p class="field-error hidden" id="restoreBackupError">Contraseña incorrecta</p>
+</div>
+</div>
+<div class="mini-modal-footer">
+<button type="button" class="btn-secondary" id="btnCancelRestoreBackup">Cancelar</button>
+<button type="submit" class="btn-primary" id="btnConfirmRestoreBackup">Restaurar</button>
+</div>
+</form>
+</div>
+<div class="backdrop hidden" id="actuacionesBackdrop" aria-hidden="true"></div>
+<div class="mini-modal actuaciones-modal hidden" id="actuacionesModal" role="dialog" aria-modal="true" aria-labelledby="actuacionesModalTitle">
+<div class="mini-modal-header actuaciones-modal-header">
+<div>
+<h2 id="actuacionesModalTitle">Actuaciones</h2>
+<p class="actuaciones-modal-subtitle" id="actuacionesModalSubtitle"></p>
+</div>
+<div class="actuaciones-header-actions">
+<button type="button" class="btn-drive-config" id="btnOpenDriveConfig" title="Configurar Google Drive para subir archivos">
+<span class="drive-status-dot" id="driveStatusDot" aria-hidden="true"></span>
+<span class="material-symbols-outlined" aria-hidden="true">cloud_upload</span>
+<span>Google Drive</span>
+</button>
+<button type="button" class="btn-icon-close" id="btnCloseActuacionesModal" aria-label="Cerrar">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+<line x1="18" y1="6" x2="6" y2="18"></line>
+<line x1="6" y1="6" x2="18" y2="18"></line>
+</svg>
+</button>
+</div>
+</div>
+<div class="mini-modal-body actuaciones-modal-body">
+<div class="actuaciones-tabs" id="actuacionesTabBar" role="tablist" aria-label="Tipo de actuación">
+<button type="button" class="actuaciones-tab-btn active" data-act-tab="resoluciones" role="tab" aria-selected="true">
+<span>Resoluciones</span>
+<span class="actuaciones-tab-count" id="actCountRes">0</span>
+</button>
+<button type="button" class="actuaciones-tab-btn" data-act-tab="escritos" role="tab" aria-selected="false">
+<span>Escritos</span>
+<span class="actuaciones-tab-count" id="actCountEsc">0</span>
+</button>
+</div>
+<form id="actuacionForm" class="settings-card actuacion-form-card">
+<div class="actuacion-form-row">
+<div class="field-item">
+<label for="act_titulo" id="actTituloLabel">Número / Título <span class="req">*</span></label>
+<input type="text" id="act_titulo" name="titulo" placeholder="Ej: Res. 16" required />
+</div>
+<div class="field-item">
+<label for="act_fecha">Fecha</label>
+<div class="date-today-group">
+<input type="text" id="act_fecha" name="fecha" class="date-input" placeholder="DD/MM/YYYY" maxlength="10" />
+<button type="button" class="btn-inline-today" id="btnActFechaHoy">Hoy</button>
+</div>
+</div>
+</div>
+<div class="field-item">
+<label for="act_sumilla">Sumilla breve</label>
+<textarea id="act_sumilla" name="sumilla" rows="2" placeholder="Ej: Admite demanda y corre traslado"></textarea>
+</div>
+<div class="actuacion-upload-row">
+<input
+type="file"
+id="actFileInput"
+class="hidden"
+accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.txt"
+/>
+<button type="button" class="btn-act-upload" id="btnChooseActFile">
+<span class="material-symbols-outlined" aria-hidden="true">upload_file</span>
+<span id="btnChooseActFileText">Subir PDF / Word / Imagen</span>
+</button>
+<div class="act-file-chip hidden" id="actFileChip">
+<span class="material-symbols-outlined act-file-chip-icon" aria-hidden="true">description</span>
+<span class="act-file-chip-name" id="actFileName"></span>
+<span class="act-file-chip-size" id="actFileSize"></span>
+<button type="button" class="btn-act-file-remove" id="btnRemoveActFile" title="Quitar archivo" aria-label="Quitar archivo">
+<span class="material-symbols-outlined" aria-hidden="true">close</span>
+</button>
+</div>
+</div>
+<div class="act-drive-hint hidden" id="actDriveHint">
+<span>Conecta tu Google Drive para subir archivos automáticamente.</span>
+<button type="button" class="act-drive-hint-link" id="btnDriveHintConfig">Configurar ahora</button>
+</div>
+<div class="actuacion-form-actions">
+<button type="button" class="btn-secondary btn-sm hidden" id="btnCancelActEdit">Cancelar edición</button>
+<button type="submit" class="btn-primary btn-sm" id="btnSubmitActuacion">Agregar resolución</button>
+</div>
+</form>
+<div class="actuaciones-list" id="actuacionesList">
+</div>
+</div>
+</div>
+<div class="backdrop hidden" id="docViewerBackdrop" aria-hidden="true"></div>
+<div class="mini-modal doc-viewer-modal hidden" id="docViewerModal" role="dialog" aria-modal="true" aria-labelledby="docViewerTitle">
+<div class="mini-modal-header doc-viewer-header">
+<div class="doc-viewer-title-wrap">
+<span class="material-symbols-outlined doc-viewer-icon" aria-hidden="true">description</span>
+<div class="doc-viewer-text">
+<h2 id="docViewerTitle">Documento</h2>
+<p class="doc-viewer-subtitle" id="docViewerSubtitle"></p>
+</div>
+</div>
+<div class="doc-viewer-actions">
+<a href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary btn-sm doc-viewer-btn" id="btnDocDownload">
+<span class="material-symbols-outlined" aria-hidden="true">download</span>
+<span>Descargar</span>
+</a>
+<a href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary btn-sm doc-viewer-btn" id="btnDocOpenTab" title="Abrir en pestaña nueva">
+<span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+</a>
+<button type="button" class="btn-icon-close" id="btnCloseDocViewer" aria-label="Cerrar visor">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+<line x1="18" y1="6" x2="6" y2="18"></line>
+<line x1="6" y1="6" x2="18" y2="18"></line>
+</svg>
+</button>
+</div>
+</div>
+<div class="doc-viewer-body">
+<div class="doc-viewer-loading" id="docViewerLoading">
+<div class="spinner"></div>
+<span>Cargando documento desde Google Drive...</span>
+</div>
+<iframe
+id="docViewerFrame"
+class="doc-viewer-frame"
+title="Visor de documento"
+allow="autoplay"
+></iframe>
+</div>
+</div>
+<div class="backdrop hidden" id="driveConfigBackdrop" aria-hidden="true"></div>
+<div class="mini-modal cloud-modal hidden" id="driveConfigModal" role="dialog" aria-modal="true" aria-labelledby="driveConfigTitle">
+<div class="mini-modal-header">
+<h2 id="driveConfigTitle">Conectar Google Drive</h2>
+<button type="button" class="btn-icon-close" id="btnCloseDriveConfig" aria-label="Cerrar">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+<line x1="18" y1="6" x2="6" y2="18"></line>
+<line x1="6" y1="6" x2="18" y2="18"></line>
+</svg>
+</button>
+</div>
+<form id="driveConfigForm" class="mini-modal-body">
+<div class="cloud-status-banner" id="driveConfigStatusBanner">
+<span class="sync-dot" id="driveConfigDot"></span>
+<span id="driveConfigStatusText">Sin configurar</span>
+</div>
+<div class="settings-card cloud-fields">
+<div class="field-item">
+<label for="drive_script_url">URL de Google Apps Script <span class="req">*</span></label>
+<input
+type="url"
+id="drive_script_url"
+name="url"
+placeholder="https://script.google.com/macros/s/.../exec"
+required
+/>
+</div>
+<div class="field-item">
+<label for="drive_script_secret">Clave secreta</label>
+<input
+type="text"
+id="drive_script_secret"
+name="secret"
+placeholder="EXPEDIENTES_DRIVE_2026"
+/>
+</div>
+<details class="cloud-advanced">
+<summary>¿Cómo obtener la URL? (2 minutos, una sola vez)</summary>
+<ol class="drive-setup-steps">
+<li>Abre <a href="https://script.google.com" target="_blank" rel="noopener noreferrer">script.google.com</a> y crea un <strong>Nuevo proyecto</strong>.</li>
+<li>Pega el código de <code>backend/google-drive/Code.gs</code>.</li>
+<li>Haz clic en <strong>Implementar → Nueva implementación → Aplicación web</strong>.</li>
+<li>Elige <strong>Ejecutar como: Yo</strong> y <strong>Quién tiene acceso: Cualquier persona</strong>, autoriza Drive y pega aquí la URL <code>/exec</code>.</li>
+</ol>
+</details>
+</div>
+<div class="mini-modal-footer cloud-modal-footer">
+<button type="button" class="btn-secondary btn-sm" id="btnTestDriveConfig">Probar conexión</button>
+<div class="cloud-footer-right">
+<button type="button" class="btn-secondary" id="btnCancelDriveConfig">Cancelar</button>
+<button type="submit" class="btn-primary" id="btnSaveDriveConfig">Guardar</button>
+</div>
+</div>
+</form>
+</div>
+<div class="backdrop hidden" id="adminPanelBackdrop" aria-hidden="true"></div>
+<div class="mini-modal admin-panel-modal hidden" id="adminPanelModal" role="dialog" aria-modal="true" aria-labelledby="adminPanelTitle">
+<div class="mini-modal-header">
+<div>
+<h2 id="adminPanelTitle">Panel de Administrador</h2>
+<p class="duplicates-modal-subtitle" id="adminPanelSubtitle">Ingresa el PIN para administrar opciones visibles</p>
+</div>
+<button type="button" class="btn-icon-close" id="btnCloseAdminPanel" aria-label="Cerrar">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+<line x1="18" y1="6" x2="6" y2="18"></line>
+<line x1="6" y1="6" x2="18" y2="18"></line>
+</svg>
+</button>
+</div>
+<form id="adminPinForm" class="mini-modal-body">
+<div class="settings-card">
+<div class="field-item">
+<label for="admin_pin_input">PIN de administrador <span class="req">*</span></label>
+<input
+type="password"
+id="admin_pin_input"
+name="pin"
+inputmode="numeric"
+placeholder="Ingresa el PIN"
+autocomplete="off"
+required
+/>
+<p class="field-error hidden" id="adminPinError">PIN incorrecto</p>
+</div>
+</div>
+<div class="mini-modal-footer">
+<button type="button" class="btn-secondary" id="btnCancelAdminPin">Cancelar</button>
+<button type="submit" class="btn-primary">Entrar</button>
+</div>
+</form>
+<div id="adminControlsBody" class="mini-modal-body hidden">
+<div class="settings-card admin-toggles-list">
+<label class="admin-toggle-row">
+<div class="admin-toggle-copy">
+<strong>Botón "Más completos primero"</strong>
+<span>Muestra el selector de ordenamiento junto a los filtros</span>
+</div>
+<span class="ios-switch">
+<input type="checkbox" id="adminToggleSort" />
+<span class="ios-slider"></span>
+</span>
+</label>
+<label class="admin-toggle-row">
+<div class="admin-toggle-copy">
+<strong>Botón "Google Drive"</strong>
+<span>Muestra el botón de configuración de Drive en Actuaciones</span>
+</div>
+<span class="ios-switch">
+<input type="checkbox" id="adminToggleDrive" />
+<span class="ios-slider"></span>
+</span>
+</label>
+<label class="admin-toggle-row">
+<div class="admin-toggle-copy">
+<strong>Estado y revisión</strong>
+<span>Muestra la columna, filtros (Pendientes/Revisados) y contadores</span>
+</div>
+<span class="ios-switch">
+<input type="checkbox" id="adminToggleEstado" />
+<span class="ios-slider"></span>
+</span>
+</label>
+</div>
+<div class="settings-card admin-backup-card">
+<div class="admin-backup-header">
+<div class="cloud-pill is-synced" id="welcomeSyncStatus" aria-live="polite">
+<span class="sync-dot" id="welcomeSyncDot"></span>
+<span class="sync-mini-spinner hidden" id="welcomeSyncSpinner" aria-hidden="true"></span>
+<span id="welcomeSyncText">En línea</span>
+</div>
+</div>
+<div class="admin-backup-actions">
+<button type="button" class="cloud-pill cloud-pill-action" id="btnDownloadBackup" title="Descargar copia de seguridad completa en JSON">
+<span class="material-symbols-outlined" aria-hidden="true">cloud_download</span>
+<span>Descargar respaldo completo</span>
+</button>
+<button type="button" class="cloud-pill cloud-pill-action" id="btnOpenRestoreBackup" title="Restaurar desde un archivo de respaldo">
+<span class="material-symbols-outlined" aria-hidden="true">restore</span>
+<span>Restaurar respaldo</span>
+</button>
+</div>
+</div>
+<div class="mini-modal-footer">
+<button type="button" class="btn-primary" id="btnDoneAdminPanel">Listo</button>
+</div>
+</div>
+</div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
