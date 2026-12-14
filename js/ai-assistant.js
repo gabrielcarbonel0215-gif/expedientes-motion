@@ -1,5 +1,6 @@
 import { getCachedExpedientes, getGruposForPersona, sendAiChat, updateExpediente } from './api.js';
 import { getEffectiveResoluciones, showToast } from './ui.js';
+import { refreshIcons } from './motion.js';
 import {
   escapeHtml,
   generateId,
@@ -103,10 +104,10 @@ function refreshAiContextOptions() {
   const options = [
     `<li role="option" data-value="" data-label="Todos los expedientes" aria-selected="${allSelected}" class="ai-context-option">
       <div class="ai-context-option-left">
-        <span class="material-symbols-outlined" aria-hidden="true">folder_copy</span>
+        <i data-lucide="folders" aria-hidden="true"></i>
         <span class="ai-context-option-text">Todos los expedientes</span>
       </div>
-      <span class="ai-context-option-check material-symbols-outlined${allSelected ? '' : ' hidden'}" aria-hidden="true">check</span>
+      <i data-lucide="check" class="ai-context-option-check${allSelected ? '' : ' hidden'}" aria-hidden="true"></i>
     </li>`,
     ...activeItems.map((item) => {
       const selected = aiState.focusedExpedienteId === item.id;
@@ -115,15 +116,16 @@ function refreshAiContextOptions() {
       const fullLabel = detail ? `${label} — ${detail}` : label;
       return `<li role="option" data-value="${escapeHtml(item.id)}" data-label="${escapeHtml(label)}" aria-selected="${selected}" class="ai-context-option">
         <div class="ai-context-option-left">
-          <span class="material-symbols-outlined" aria-hidden="true">gavel</span>
+          <i data-lucide="scale" aria-hidden="true"></i>
           <span class="ai-context-option-text" title="${escapeHtml(fullLabel)}">${escapeHtml(fullLabel)}</span>
         </div>
-        <span class="ai-context-option-check material-symbols-outlined${selected ? '' : ' hidden'}" aria-hidden="true">check</span>
+        <i data-lucide="check" class="ai-context-option-check${selected ? '' : ' hidden'}" aria-hidden="true"></i>
       </li>`;
     })
   ];
 
   aiContextListbox.innerHTML = options.join('');
+  refreshIcons();
 }
 
 function serializeExpedienteSummary(item) {
@@ -353,13 +355,13 @@ function renderAiMessages() {
           <div class="ai-msg-bubble">${formatAiMessageHtml(msg.text)}</div>
           <div class="ai-msg-actions">
             <button type="button" class="ai-action-btn" data-ai-copy="${idx}">
-              <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+              <i data-lucide="copy" aria-hidden="true"></i>
               <span>Copiar</span>
             </button>
             ${
               canSaveEscrito
                 ? `<button type="button" class="ai-action-btn" data-ai-save-escrito="${idx}" data-ai-exp-id="${escapeHtml(targetExpId)}">
-                     <span class="material-symbols-outlined" aria-hidden="true">post_add</span>
+                     <i data-lucide="file-plus" aria-hidden="true"></i>
                      <span>Guardar en Escritos</span>
                    </button>`
                 : ''
@@ -377,6 +379,7 @@ function renderAiMessages() {
   aiMessages.innerHTML = msgsHtml + typingHtml;
   aiMessages.scrollTop = aiMessages.scrollHeight;
   syncAiSendDisabled();
+  refreshIcons();
 }
 
 function openAiPanel() {
