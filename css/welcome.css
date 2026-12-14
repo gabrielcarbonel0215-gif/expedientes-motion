@@ -3,31 +3,52 @@
    ========================================================= */
 .welcome-screen {
   position: relative;
-  min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   grid-template-columns: minmax(320px, 39%) 1fr;
   background: var(--bg);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Left Architectural Brand Monolith — Ñiquen Sandoval */
 .welcome-brand-panel {
-  position: relative;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
   z-index: 2;
   background: var(--welcome-brand-bg);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 40px 36px;
-  border-right: 3px solid #D4AF37;
-  box-shadow: 6px 0 32px rgba(212, 175, 55, 0.18);
-  overflow: hidden;
+  padding: 40px 58px 40px 36px;
+  overflow: visible;
 }
 
 [data-theme="dark"] .welcome-brand-panel {
-  border-right: 1px solid rgba(212, 175, 106, 0.22);
+  border-right: none;
   box-shadow: none;
+}
+
+.brand-wave-svg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -1px;
+  width: 58px;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+  will-change: transform, clip-path;
+}
+
+.brand-wave-stage-fill {
+  fill: var(--bg);
+  transition: fill 0.4s var(--ease-expo);
+}
+
+.brand-wave-mobile-svg {
+  display: none;
 }
 
 .welcome-brand-panel::before {
@@ -130,8 +151,8 @@
   z-index: 2;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  padding: 28px 48px 32px;
+  min-height: 100dvh;
+  padding: 28px 48px 36px;
 }
 
 .welcome-topbar {
@@ -206,11 +227,180 @@
   flex: 1;
   width: 100%;
   max-width: 820px;
-  margin: auto;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 0 28px;
+}
+
+.welcome-act-hero {
+  min-height: calc(100dvh - 150px);
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 40px 0 36px;
+  padding: 20px 0 28px;
+}
+
+/* Connected Golden Scrollytelling Spine */
+.welcome-narrative-spine {
+  position: relative;
+  width: 100%;
+  height: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  margin: 4px 0 22px;
+}
+
+.welcome-narrative-thread {
+  width: 1.5px;
+  height: 64px;
+  background: linear-gradient(180deg, rgba(212, 175, 55, 0.12), var(--gold));
+  transform-origin: top center;
+  will-change: transform;
+}
+
+.welcome-narrative-node {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.18);
+  margin-top: 2px;
+}
+
+/* Act 2 — Studio Pulse Scrollytelling Block */
+.welcome-pulse-act {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 8px 0 36px;
+}
+
+.welcome-pulse-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.welcome-pulse-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.welcome-pulse-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.6vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+
+.welcome-pulse-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.pulse-card {
+  position: relative;
+  padding: 20px 22px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm), var(--specular-top);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+  will-change: transform, opacity, clip-path;
+}
+
+.pulse-card-wide {
+  grid-column: 1 / -1;
+}
+
+.pulse-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pulse-card-label {
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.pulse-stat-value {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  color: var(--text-primary);
+}
+
+.pulse-card-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.pulse-specialties-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.pulse-spec-row {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 12px;
+}
+
+.pulse-spec-name {
+  font-family: var(--font-heading);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pulse-spec-track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  overflow: hidden;
+}
+
+.pulse-spec-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--gold));
+  transform-origin: left center;
+  will-change: transform;
+}
+
+.pulse-spec-count {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-align: right;
 }
 
 .welcome-header {
@@ -557,13 +747,28 @@
     grid-template-columns: 1fr;
   }
   .welcome-brand-panel {
-    padding: 36px 24px 28px;
+    position: relative;
+    height: auto;
+    padding: 36px 24px 48px;
     border-right: none;
-    border-bottom: 1px solid rgba(212, 175, 106, 0.16);
+    border-bottom: none;
     gap: 20px;
+    overflow: hidden;
   }
+  .brand-wave-svg,
   .brand-architectural-rings {
     display: none;
+  }
+  .brand-wave-mobile-svg {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    width: 100%;
+    height: 36px;
+    pointer-events: none;
+    z-index: 3;
   }
   .welcome-brand-logo-wrap {
     width: min(210px, 64%);
