@@ -7,7 +7,7 @@ import {
   updateExpediente,
   uploadActuacionFile
 } from './api.js';
-import { getEffectiveResoluciones, showToast } from './ui.js';
+import { getEffectiveResoluciones, renderActuacionesModalList, showToast } from './ui.js';
 import { generateId, getTodayFormatted } from './utils.js';
 import { animateModalOpen, updateSlidingIndicator } from './motion.js';
 import {
