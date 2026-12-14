@@ -1,5 +1,6 @@
 import { buildWhatsAppUrl, ESPECIALIDADES, escapeHtml, getCompletenessScore, getEspecialidadMeta, matchesGrupoSection } from './utils.js';
 import { refreshIcons } from './motion.js';
+import { getInlineIcon } from './icons.js';
 
 export const MATERIAL_TO_LUCIDE = {
   pets: 'paw-print',
@@ -149,7 +150,9 @@ export function applyAvatarToElement(el, persona, avatarOverride = undefined) {
   } else {
     el.textContent = fallbackInitial;
   }
-  refreshIcons();
+  if (cfg.type === 'icon') {
+    refreshIcons(el);
+  }
 }
 
 function renderPersonaAvatarMarkup(persona) {
@@ -197,7 +200,7 @@ export function renderPersonasGrid(personas, allExpedientes) {
       return `
         <article class="persona-card" role="button" tabindex="0" data-persona-id="${escapeHtml(p.id)}" data-magnetic="card">
           <div class="card-spotlight" aria-hidden="true"></div>
-          <button
+            <button
             type="button"
             class="btn-delete-persona"
             data-action="delete-persona"
@@ -206,7 +209,7 @@ export function renderPersonasGrid(personas, allExpedientes) {
             title="Eliminar perfil"
             aria-label="Eliminar perfil de ${escapeHtml(p.nombre)}"
           >
-            <i data-lucide="trash-2" aria-hidden="true"></i>
+            ${getInlineIcon('trash-2')}
           </button>
           <div class="persona-card-top">
             <div class="persona-avatar-wrap">
@@ -221,7 +224,7 @@ export function renderPersonasGrid(personas, allExpedientes) {
                 title="Personalizar avatar"
                 aria-label="Personalizar avatar de ${escapeHtml(p.nombre)}"
               >
-                <i data-lucide="pencil" aria-hidden="true"></i>
+                ${getInlineIcon('pencil')}
               </button>
             </div>
             <span class="persona-index">${indexLabel}</span>
@@ -234,7 +237,7 @@ export function renderPersonasGrid(personas, allExpedientes) {
               <span class="persona-count-pill">${label}</span>
             </div>
             <span class="persona-arrow" aria-hidden="true">
-              <i data-lucide="arrow-up-right"></i>
+              ${getInlineIcon('arrow-up-right')}
             </span>
           </div>
         </article>
@@ -246,7 +249,7 @@ export function renderPersonasGrid(personas, allExpedientes) {
     <button type="button" class="persona-card persona-card-add" id="btnOpenAddPersona" data-magnetic="card">
       <div class="card-spotlight" aria-hidden="true"></div>
       <span class="persona-add-icon" aria-hidden="true">
-        <i data-lucide="user-plus"></i>
+        ${getInlineIcon('user-plus')}
       </span>
       <span class="persona-add-copy">
         <span class="persona-add-title">Agregar persona</span>
@@ -256,5 +259,7 @@ export function renderPersonasGrid(personas, allExpedientes) {
   `;
 
   grid.innerHTML = cardsHtml + addCardHtml;
-  refreshIcons();
+  if (orderedPersonas.some((p) => parseAvatarConfig(p?.avatar || '').type === 'icon')) {
+    refreshIcons(grid);
+  }
 }

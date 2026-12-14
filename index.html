@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700&family=Plus+Jakarta+Sans:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet" />
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
@@ -419,6 +419,11 @@
             </table>
           </div>
           <div class="mobile-cards" id="mobileCards"></div>
+          <div class="list-load-more hidden" id="listLoadMore">
+            <span class="list-load-sentinel" id="listLoadSentinel" aria-hidden="true"></span>
+            <span class="list-load-counter" id="listLoadCounter"></span>
+            <button type="button" class="btn-secondary btn-sm" id="btnLoadMore">Cargar más</button>
+          </div>
           <div class="empty-state hidden" id="emptyState">
             <div class="empty-icon" aria-hidden="true">
               <i data-lucide="folder-open" aria-hidden="true"></i>

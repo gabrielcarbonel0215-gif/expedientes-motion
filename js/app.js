@@ -28,6 +28,7 @@ import {
   attachMagneticButtons,
   attachMagneticCards,
   initMotionEngine,
+  isPerfLiteMode,
   playWelcomeEntrance,
   playWorkspaceEntrance,
   runSharedElementTransition,
@@ -135,7 +136,7 @@ import { bindExpedienteModalEvents, closeExpedienteModal, openCreateModal, openE
 
 let hasPlayedWelcomeIntro = false;
 
-function refreshWorkspace() {
+function refreshWorkspace({ skipCascade = false } = {}) {
   if (!state.activePersonaId) return;
   const persona = state.personas.find((p) => p.id === state.activePersonaId);
   const personaItems = getPersonaExpedientes();
@@ -200,7 +201,9 @@ function refreshWorkspace() {
   if (aiState.open) {
     renderAiMessages();
   }
-  animateTableCascade();
+  if (!skipCascade) {
+    animateTableCascade();
+  }
   attachMagneticCards(document.querySelector('.kpi-grid'));
   updateSlidingIndicator('.segmented-control');
   updateSlidingIndicator('#modeSegmented');
@@ -954,14 +957,14 @@ function bindEvents() {
     showToast(`Sección "${createdName || nombre}" agregada`);
   });
 
-  // Search (debounced 120ms to prevent DOM churn per keystroke)
+  // Search (debounced 120ms, instant filtering with zero cascade animation)
   let searchDebounceTimer = 0;
   searchInput.addEventListener('input', (e) => {
     state.search = e.target.value;
     btnClearSearch.classList.toggle('hidden', !state.search);
     clearTimeout(searchDebounceTimer);
     searchDebounceTimer = setTimeout(() => {
-      refreshWorkspace();
+      refreshWorkspace({ skipCascade: true });
     }, 120);
   });
 
@@ -970,7 +973,7 @@ function bindEvents() {
     searchInput.value = '';
     state.search = '';
     btnClearSearch.classList.add('hidden');
-    refreshWorkspace();
+    refreshWorkspace({ skipCascade: true });
     searchInput.focus();
   });
 
@@ -1003,18 +1006,18 @@ function bindEvents() {
     { passive: true }
   );
 
-  // Segmented Control
-  segmentButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      segmentButtons.forEach((b) => {
-        b.classList.remove('active');
-        b.setAttribute('aria-selected', 'false');
-      });
-      btn.classList.add('active');
-      btn.setAttribute('aria-selected', 'true');
-      state.filter = btn.dataset.filter;
-      refreshWorkspace();
+  // Segmented Control (single delegated listener)
+  const segmentedControlEl = document.querySelector('.segmented-control');
+  segmentedControlEl?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.segment-btn');
+    if (!btn) return;
+    segmentButtons.forEach((b) => {
+      const isSelected = b === btn;
+      b.classList.toggle('active', isSelected);
+      b.setAttribute('aria-selected', String(isSelected));
     });
+    state.filter = btn.dataset.filter;
+    refreshWorkspace({ skipCascade: isPerfLiteMode() });
   });
 
   // Admin Panel Triggers

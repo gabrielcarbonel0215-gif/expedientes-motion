@@ -1,5 +1,5 @@
 import { escapeHtml, getCompletenessScore } from './utils.js';
-import { refreshIcons } from './motion.js';
+import { getInlineIcon } from './icons.js';
 
 export function getEffectiveResoluciones(item) {
   if (Array.isArray(item?.resoluciones) && item.resoluciones.length > 0) {
@@ -40,11 +40,10 @@ export function renderDuplicatesModal(groups, { isReadOnly = true } = {}) {
     if (subtitle) subtitle.textContent = 'No hay expedientes duplicados en este perfil';
     container.innerHTML = `
       <div class="duplicates-empty">
-        <i data-lucide="check-circle-2" aria-hidden="true"></i>
+        ${getInlineIcon('check-circle-2')}
         <p>¡Todo limpio! No se encontraron expedientes repetidos.</p>
       </div>
     `;
-    refreshIcons();
     return;
   }
 
@@ -136,11 +135,10 @@ export function renderActuacionesModalList(item, { activeTab = 'resoluciones', i
   if (!entries.length) {
     listEl.innerHTML = `
       <div class="actuaciones-empty">
-        <i data-lucide="${activeTab === 'escritos' ? 'file-pen-line' : 'file-text'}" aria-hidden="true"></i>
+        ${getInlineIcon(activeTab === 'escritos' ? 'file-pen-line' : 'file-text')}
         <p>${emptyLabel}</p>
       </div>
     `;
-    refreshIcons();
     return;
   }
 
@@ -164,7 +162,7 @@ export function renderActuacionesModalList(item, { activeTab = 'resoluciones', i
               data-entry-id="${entryId}"
               title="Ver ${escapeHtml(archivo.fileName || 'documento')} dentro de la app"
             >
-              <i data-lucide="file-text" aria-hidden="true"></i>
+              ${getInlineIcon('file-text')}
               <span class="act-file-preview-name">${escapeHtml(archivo.fileName || 'Documento adjunto')}</span>
               <span class="act-file-preview-cta">Ver</span>
             </button>
@@ -178,7 +176,7 @@ export function renderActuacionesModalList(item, { activeTab = 'resoluciones', i
                     title="Descargar archivo"
                     aria-label="Descargar archivo"
                   >
-                    <i data-lucide="download" aria-hidden="true"></i>
+                    ${getInlineIcon('download')}
                   </a>`
                 : ''
             }
@@ -189,10 +187,10 @@ export function renderActuacionesModalList(item, { activeTab = 'resoluciones', i
         ? `
           <div class="actuacion-item-actions">
             <button type="button" class="btn-act-icon" data-action="edit-actuacion" data-entry-id="${entryId}" title="Editar" aria-label="Editar">
-              <i data-lucide="pencil" aria-hidden="true"></i>
+              ${getInlineIcon('pencil')}
             </button>
             <button type="button" class="btn-act-icon is-danger" data-action="delete-actuacion" data-entry-id="${entryId}" title="Eliminar" aria-label="Eliminar">
-              <i data-lucide="trash-2" aria-hidden="true"></i>
+              ${getInlineIcon('trash-2')}
             </button>
           </div>
         `
@@ -213,7 +211,6 @@ export function renderActuacionesModalList(item, { activeTab = 'resoluciones', i
       `;
     })
     .join('');
-  refreshIcons();
 }
 
 let toastTimer = null;
@@ -252,9 +249,10 @@ export function showToast(message, { duration = 2600, actionLabel = '', onAction
   const toastProgress = document.getElementById('toastProgress');
   if (toastProgress) {
     toastProgress.style.animation = 'none';
-    void toastProgress.offsetWidth;
     toastProgress.style.setProperty('--toast-duration', `${Math.max(300, duration)}ms`);
-    toastProgress.style.animation = '';
+    requestAnimationFrame(() => {
+      toastProgress.style.animation = '';
+    });
   }
 
   toast.classList.remove('hidden');

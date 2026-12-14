@@ -16,13 +16,8 @@ const isMobileViewport = () =>
   window.matchMedia('(max-width: 860px)').matches;
 
 export function isTouchDevice() {
-  if (typeof window === 'undefined') return false;
-  return (
-    window.matchMedia?.('(pointer: coarse)').matches ||
-    window.matchMedia?.('(hover: none)').matches ||
-    'ontouchstart' in window ||
-    (typeof navigator !== 'undefined' && (navigator.maxTouchPoints || 0) > 0)
-  );
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  return window.matchMedia('(pointer: coarse)').matches;
 }
 
 export function isLowEndDevice() {
@@ -54,6 +49,7 @@ let workspaceMm = null;
 let welcomeViewportObserver = null;
 let activeViewKind = 'welcome';
 let morphInFlight = false;
+const pendingIndicatorRafs = new WeakMap();
 
 function syncPerfClass() {
   if (typeof document === 'undefined' || !document.body) return;
@@ -153,6 +149,7 @@ export function initThemeToggle() {
           syncPerfClass();
           syncThemeColorMeta(activeViewKind);
           syncSmoothScrollRuntime();
+          syncScrollProgressBar();
         }, 180);
       },
       { passive: true }
@@ -206,6 +203,29 @@ function syncSmoothScrollRuntime() {
   }
 }
 
+function syncScrollProgressBar() {
+  if (!hasGsap() || !hasScrollTrigger() || prefersReducedMotion() || isPerfLiteMode()) {
+    progressTween?.scrollTrigger?.kill();
+    progressTween?.kill();
+    progressTween = null;
+    return;
+  }
+
+  const progressBar = document.getElementById('scrollProgressBar');
+  if (!progressBar || progressTween) return;
+
+  progressTween = window.gsap.to(progressBar, {
+    scaleX: 1,
+    ease: 'none',
+    scrollTrigger: {
+      trigger: document.documentElement,
+      start: 0,
+      end: 'max',
+      scrub: 0.15
+    }
+  });
+}
+
 export function initSmoothScroll() {
   if (!hasGsap()) return;
   const gsap = window.gsap;
@@ -219,22 +239,7 @@ export function initSmoothScroll() {
   }
 
   syncSmoothScrollRuntime();
-
-  const progressBar = document.getElementById('scrollProgressBar');
-  if (progressBar && hasScrollTrigger() && !prefersReducedMotion()) {
-    progressTween?.scrollTrigger?.kill();
-    progressTween?.kill();
-    progressTween = gsap.to(progressBar, {
-      scaleX: 1,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: document.documentElement,
-        start: 0,
-        end: 'max',
-        scrub: isPerfLiteMode() ? true : 0.15
-      }
-    });
-  }
+  syncScrollProgressBar();
 }
 
 export function scrollToTopInstant() {
@@ -951,6 +956,16 @@ export function runSharedElementTransition(
 
   morphInFlight = true;
   const gsap = window.gsap;
+
+  // Read source layout geometry BEFORE mutating morphLayer
+  let sourceRect = null;
+  if (!isLowEndDevice() && sourceEl && typeof sourceEl.getBoundingClientRect === 'function') {
+    const r = sourceEl.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      sourceRect = r;
+    }
+  }
+
   morphLayer.innerHTML = '';
 
   if (isLowEndDevice()) {
@@ -958,50 +973,47 @@ export function runSharedElementTransition(
       scrollToTopInstant();
       if (typeof swapFn === 'function') swapFn();
       refreshIcons();
-      const activeStage = document.querySelector('#appShell:not(.hidden), #welcomeScreen:not(.hidden)');
-      if (activeStage) {
-        gsap.fromTo(
-          activeStage,
-          { opacity: 0, y: direction === 'forward' ? 10 : -10 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.22,
-            ease: 'power2.out',
-            clearProps: 'transform,opacity',
-            onComplete: () => {
-              morphInFlight = false;
+      requestAnimationFrame(() => {
+        const activeStage = document.querySelector('#appShell:not(.hidden), #welcomeScreen:not(.hidden)');
+        if (activeStage) {
+          gsap.fromTo(
+            activeStage,
+            { opacity: 0, y: direction === 'forward' ? 10 : -10 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.22,
+              ease: 'power2.out',
+              clearProps: 'transform,opacity',
+              onComplete: () => {
+                morphInFlight = false;
+              }
             }
-          }
-        );
-      } else {
-        morphInFlight = false;
-      }
+          );
+        } else {
+          morphInFlight = false;
+        }
+      });
     } catch {
       morphInFlight = false;
     }
     return;
   }
 
-  let sourceRect = null;
   let ghostAvatar = null;
 
   try {
-    if (sourceEl && typeof sourceEl.getBoundingClientRect === 'function') {
-      const r = sourceEl.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0) {
-        sourceRect = r;
-        const clone = sourceEl.cloneNode(true);
-        clone.className = 'shared-morph-avatar';
-        clone.style.cssText = '';
-        if (sourceEl.style.background) clone.style.background = sourceEl.style.background;
-        if (sourceEl.style.color) clone.style.color = sourceEl.style.color;
-        clone.style.left = `${r.left}px`;
-        clone.style.top = `${r.top}px`;
-        clone.style.width = `${r.width}px`;
-        clone.style.height = `${r.height}px`;
-        ghostAvatar = clone;
-      }
+    if (sourceRect && sourceEl) {
+      const clone = sourceEl.cloneNode(true);
+      clone.className = 'shared-morph-avatar';
+      clone.style.cssText = '';
+      if (sourceEl.style.background) clone.style.background = sourceEl.style.background;
+      if (sourceEl.style.color) clone.style.color = sourceEl.style.color;
+      clone.style.left = `${sourceRect.left}px`;
+      clone.style.top = `${sourceRect.top}px`;
+      clone.style.width = `${sourceRect.width}px`;
+      clone.style.height = `${sourceRect.height}px`;
+      ghostAvatar = clone;
     }
 
     const veil = document.createElement('div');
@@ -1032,47 +1044,50 @@ export function runSharedElementTransition(
       if (typeof swapFn === 'function') swapFn();
       refreshIcons();
 
-      const targetEl = targetSelector ? document.querySelector(targetSelector) : null;
-      const targetRect = targetEl?.getBoundingClientRect();
-      const activeStage = document.querySelector('#appShell:not(.hidden), #welcomeScreen:not(.hidden)');
+      // Defer target geometry read to next frame to prevent forced reflow after DOM swap
+      requestAnimationFrame(() => {
+        const targetEl = targetSelector ? document.querySelector(targetSelector) : null;
+        const targetRect = targetEl?.getBoundingClientRect();
+        const activeStage = document.querySelector('#appShell:not(.hidden), #welcomeScreen:not(.hidden)');
 
-      if (ghostAvatar && sourceRect && targetRect && targetRect.width > 0 && targetRect.height > 0) {
-        const dx = targetRect.left + targetRect.width / 2 - (sourceRect.left + sourceRect.width / 2);
-        const dy = targetRect.top + targetRect.height / 2 - (sourceRect.top + sourceRect.height / 2);
-        const scaleRatio = targetRect.width / Math.max(1, sourceRect.width);
+        if (ghostAvatar && sourceRect && targetRect && targetRect.width > 0 && targetRect.height > 0) {
+          const dx = targetRect.left + targetRect.width / 2 - (sourceRect.left + sourceRect.width / 2);
+          const dy = targetRect.top + targetRect.height / 2 - (sourceRect.top + sourceRect.height / 2);
+          const scaleRatio = targetRect.width / Math.max(1, sourceRect.width);
 
-        gsap.set(targetEl, { opacity: 0 });
-        gsap.to(ghostAvatar, {
-          x: dx,
-          y: dy,
-          scale: scaleRatio,
-          duration: 0.34,
-          ease: 'expo.out',
-          onComplete: () => {
-            if (targetEl) gsap.set(targetEl, { opacity: 1, clearProps: 'opacity' });
-            gsap.to(ghostAvatar, { opacity: 0, duration: 0.12 });
-          }
-        });
-      } else if (ghostAvatar) {
-        gsap.to(ghostAvatar, {
-          y: direction === 'forward' ? -18 : 18,
-          scale: 0.85,
-          opacity: 0,
-          duration: 0.22,
-          ease: 'power2.out'
-        });
-      }
+          gsap.set(targetEl, { opacity: 0 });
+          gsap.to(ghostAvatar, {
+            x: dx,
+            y: dy,
+            scale: scaleRatio,
+            duration: 0.34,
+            ease: 'expo.out',
+            onComplete: () => {
+              if (targetEl) gsap.set(targetEl, { opacity: 1, clearProps: 'opacity' });
+              gsap.to(ghostAvatar, { opacity: 0, duration: 0.12 });
+            }
+          });
+        } else if (ghostAvatar) {
+          gsap.to(ghostAvatar, {
+            y: direction === 'forward' ? -18 : 18,
+            scale: 0.85,
+            opacity: 0,
+            duration: 0.22,
+            ease: 'power2.out'
+          });
+        }
 
-      if (activeStage) {
-        gsap.fromTo(
-          activeStage,
-          { opacity: 0.45, y: direction === 'forward' ? 12 : -12 },
-          { opacity: 1, y: 0, duration: 0.34, ease: 'expo.out', clearProps: 'transform,opacity' }
-        );
-      }
+        if (activeStage) {
+          gsap.fromTo(
+            activeStage,
+            { opacity: 0.45, y: direction === 'forward' ? 12 : -12 },
+            { opacity: 1, y: 0, duration: 0.34, ease: 'expo.out', clearProps: 'transform,opacity' }
+          );
+        }
+      });
     });
 
-    tl.to(veil, { opacity: 0, duration: 0.2, ease: 'power2.out' }, '+=0.04');
+    tl.to(veil, { opacity: 0, duration: 0.2, ease: 'power2.out' }, '+=0.06');
   } catch {
     morphLayer.innerHTML = '';
     morphInFlight = false;
@@ -1198,7 +1213,7 @@ export function animateKpiValue(el, target) {
   });
 }
 
-/* ---------------- Sliding Indicator (GPU translate3d + scaleX Only) ---------------- */
+/* ---------------- Sliding Indicator (GPU translate3d + scaleX Only, Batched rAF) ---------------- */
 export function updateSlidingIndicator(containerSelector) {
   const container =
     typeof containerSelector === 'string' ? document.querySelector(containerSelector) : containerSelector;
@@ -1213,16 +1228,27 @@ export function updateSlidingIndicator(containerSelector) {
     container.prepend(indicator);
   }
 
-  const active = container.querySelector('.active, .is-active');
-  const containerWidth = container.clientWidth;
-  if (!active || active.offsetWidth === 0 || containerWidth === 0) {
-    indicator.style.opacity = '0';
-    return;
-  }
+  const prevRaf = pendingIndicatorRafs.get(container);
+  if (prevRaf) cancelAnimationFrame(prevRaf);
 
-  const scaleX = Math.max(0.02, Math.min(1, active.offsetWidth / containerWidth));
-  indicator.style.opacity = '1';
-  indicator.style.transform = `translate3d(${active.offsetLeft}px, 0, 0) scaleX(${scaleX})`;
+  const rafId = requestAnimationFrame(() => {
+    pendingIndicatorRafs.delete(container);
+    const active = container.querySelector('.active, .is-active');
+    const containerWidth = container.clientWidth;
+    const activeWidth = active ? active.offsetWidth : 0;
+    const activeLeft = active ? active.offsetLeft : 0;
+
+    if (!active || activeWidth === 0 || containerWidth === 0) {
+      indicator.style.opacity = '0';
+      return;
+    }
+
+    const scaleX = Math.max(0.02, Math.min(1, activeWidth / containerWidth));
+    indicator.style.opacity = '1';
+    indicator.style.transform = `translate3d(${activeLeft}px, 0, 0) scaleX(${scaleX})`;
+  });
+
+  pendingIndicatorRafs.set(container, rafId);
 }
 
 /* ---------------- Adaptive Modal / Android Bottom-Sheet Choreo ---------------- */

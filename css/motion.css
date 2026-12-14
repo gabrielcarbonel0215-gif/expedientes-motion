@@ -346,6 +346,7 @@
   }
 }
 
+body.perf-lite .scroll-progress-bar,
 body.perf-lite #welcomeMotionCanvas,
 body.perf-lite .card-spotlight,
 body.perf-lite .brand-architectural-rings {

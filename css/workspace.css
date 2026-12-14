@@ -829,7 +829,7 @@ body.hide-estado-col .expedientes-table th:nth-child(6) { width: 72px; }
 .expedientes-table tbody tr {
   transition: background-color 0.18s ease;
   content-visibility: auto;
-  contain-intrinsic-size: auto 84px;
+  contain-intrinsic-size: auto 88px;
 }
 
 .expedientes-table tbody tr:hover {
@@ -1182,7 +1182,33 @@ body.hide-estado-col .expedientes-table th:nth-child(6) { width: 72px; }
   flex-direction: column;
   gap: 12px;
   content-visibility: auto;
-  contain-intrinsic-size: auto 190px;
+  contain-intrinsic-size: auto 216px;
+}
+
+.list-load-more {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface-subtle);
+}
+
+.list-load-sentinel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  pointer-events: none;
+}
+
+.list-load-counter {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
 }
 
 .mobile-card-top {

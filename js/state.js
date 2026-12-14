@@ -532,6 +532,7 @@ export function popModalHistory(modalName) {
 export function triggerInputShake(inputEl) {
   if (!inputEl) return;
   inputEl.classList.remove('shake-error');
-  void inputEl.offsetWidth;
-  inputEl.classList.add('shake-error');
+  requestAnimationFrame(() => {
+    inputEl.classList.add('shake-error');
+  });
 }

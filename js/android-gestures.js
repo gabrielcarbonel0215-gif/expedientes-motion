@@ -26,6 +26,8 @@ let quickImportBtnEl = null;
 let quickClearBtnEl = null;
 let bottomNavEl = null;
 let centerFabEl = null;
+let quickSelectPersonaCb = null;
+let quickActivePersonaId = null;
 
 /* ---------------- 1. Spring Touch Feedback & Water Ripple ---------------- */
 function spawnTouchRipple(x, y) {
@@ -287,8 +289,11 @@ export function renderAndroidQuickSheet({
   onSelectPersona
 } = {}) {
   if (!quickPersonasEl) return;
+  quickSelectPersonaCb = onSelectPersona;
+  quickActivePersonaId = activePersonaId;
   quickPersonasEl.innerHTML = '';
 
+  const fragment = document.createDocumentFragment();
   personas.forEach((persona) => {
     const count = expedientes.filter((e) => e.encargado === persona.id && !e.archivado).length;
     const isCurrent = persona.id === activePersonaId;
@@ -305,12 +310,9 @@ export function renderAndroidQuickSheet({
     label.textContent = `${persona.nombre} (${count})`;
 
     chip.append(av, label);
-    chip.addEventListener('click', () => {
-      closeAndroidQuickSheet();
-      if (!isCurrent) onSelectPersona?.(persona.id, chip);
-    });
-    quickPersonasEl.appendChild(chip);
+    fragment.appendChild(chip);
   });
+  quickPersonasEl.appendChild(fragment);
 
   if (quickModeTextEl) {
     quickModeTextEl.textContent = isEditorMode ? 'Modo Editor activo' : 'Modo Lectura (toca para editar)';
@@ -390,6 +392,19 @@ export function initAndroidNavigation({
   quickClearBtnEl = document.getElementById('btnAndroidQuickClear');
   bottomNavEl = document.getElementById('androidBottomNav');
   centerFabEl = document.getElementById('btnAndroidCenterAction');
+
+  if (quickPersonasEl && quickPersonasEl.dataset.bound !== '1') {
+    quickPersonasEl.dataset.bound = '1';
+    quickPersonasEl.addEventListener('click', (e) => {
+      const chip = e.target.closest('.android-quick-persona-chip');
+      if (!chip) return;
+      const personaId = chip.dataset.quickPersonaId;
+      closeAndroidQuickSheet();
+      if (personaId && personaId !== quickActivePersonaId) {
+        quickSelectPersonaCb?.(personaId, chip);
+      }
+    });
+  }
 
   if (bottomNavEl && bottomNavEl.dataset.bound !== '1') {
     bottomNavEl.dataset.bound = '1';
