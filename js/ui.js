@@ -429,3 +429,51 @@ export function renderExpedientes(
     .join('');
   refreshIcons();
 }
+
+export function renderStudioPulse(personas = [], allExpedientes = []) {
+  const totalExpEl = document.getElementById('pulseTotalExp');
+  const archivedMetaEl = document.getElementById('pulseArchivedMeta');
+  const totalTeamEl = document.getElementById('pulseTotalTeam');
+  const specsListEl = document.getElementById('pulseSpecialtiesBar');
+
+  const activeItems = allExpedientes.filter((e) => !e.archivado && !e.deleted);
+  const archivedCount = allExpedientes.filter((e) => e.archivado && !e.deleted).length;
+
+  if (totalExpEl) animateKpiValue(totalExpEl, activeItems.length);
+  if (archivedMetaEl) {
+    archivedMetaEl.textContent = archivedCount === 1 ? '1 archivado' : `${archivedCount} archivados`;
+  }
+  if (totalTeamEl) animateKpiValue(totalTeamEl, personas.length);
+
+  if (!specsListEl) return;
+  if (!activeItems.length) {
+    specsListEl.innerHTML = '<span class="pulse-card-meta">Sincronizando distribución de expedientes...</span>';
+    return;
+  }
+
+  const counts = {};
+  activeItems.forEach((item) => {
+    const key = String(item.especialidad || 'Otros').trim() || 'Otros';
+    counts[key] = (counts[key] || 0) + 1;
+  });
+
+  const topSpecs = Object.entries(counts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3);
+  const maxVal = topSpecs[0]?.[1] || 1;
+
+  specsListEl.innerHTML = topSpecs
+    .map(([name, count]) => {
+      const pct = Math.max(8, Math.round((count / maxVal) * 100));
+      return `
+        <div class="pulse-spec-row">
+          <span class="pulse-spec-name">${escapeHtml(name)}</span>
+          <div class="pulse-spec-track" aria-hidden="true">
+            <div class="pulse-spec-fill" style="width: ${pct}%"></div>
+          </div>
+          <span class="pulse-spec-count">${count}</span>
+        </div>
+      `;
+    })
+    .join('');
+}
