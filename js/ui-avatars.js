@@ -1,4 +1,31 @@
 import { buildWhatsAppUrl, ESPECIALIDADES, escapeHtml, getCompletenessScore, getEspecialidadMeta, matchesGrupoSection } from './utils.js';
+import { refreshIcons } from './motion.js';
+
+export const MATERIAL_TO_LUCIDE = {
+  pets: 'paw-print',
+  balance: 'scale',
+  work: 'briefcase',
+  folder: 'folder',
+  account_balance: 'landmark',
+  description: 'file-text',
+  search: 'search',
+  edit: 'pencil',
+  article: 'file-spreadsheet',
+  bar_chart: 'bar-chart-3',
+  push_pin: 'pin',
+  auto_awesome: 'sparkles',
+  local_fire_department: 'flame',
+  diamond: 'gem',
+  track_changes: 'target',
+  emoji_events: 'trophy',
+  rocket_launch: 'rocket',
+  lightbulb: 'lightbulb'
+};
+
+export function getLucideIconName(iconId) {
+  const key = String(iconId || '').trim();
+  return MATERIAL_TO_LUCIDE[key] || key || 'paw-print';
+}
 
 export const AVATAR_PASTEL_SWATCHES = [
   { id: 'pastel-sky', label: 'Azul cielo', css: '#DCE9FF', textColor: '#191B23' },
@@ -112,7 +139,7 @@ export function applyAvatarToElement(el, persona, avatarOverride = undefined) {
     el.classList.add('has-icon');
     el.style.background = bgMeta.css;
     el.style.color = bgMeta.textColor;
-    el.innerHTML = `<span class="material-symbols-outlined" aria-hidden="true">${escapeHtml(cfg.icon)}</span>`;
+    el.innerHTML = `<i data-lucide="${escapeHtml(getLucideIconName(cfg.icon))}" aria-hidden="true"></i>`;
   } else if (cfg.type === 'emoji') {
     const bgMeta = getAvatarBgMeta(cfg.bg);
     el.classList.add('has-emoji');
@@ -122,6 +149,7 @@ export function applyAvatarToElement(el, persona, avatarOverride = undefined) {
   } else {
     el.textContent = fallbackInitial;
   }
+  refreshIcons();
 }
 
 function renderPersonaAvatarMarkup(persona) {
@@ -136,7 +164,7 @@ function renderPersonaAvatarMarkup(persona) {
   }
   if (cfg.type === 'icon') {
     const bgMeta = getAvatarBgMeta(cfg.bg);
-    return `<div class="persona-avatar has-icon" style="background:${escapeHtml(bgMeta.css)};color:${escapeHtml(bgMeta.textColor)}"><span class="material-symbols-outlined" aria-hidden="true">${escapeHtml(cfg.icon)}</span></div>`;
+    return `<div class="persona-avatar has-icon" style="background:${escapeHtml(bgMeta.css)};color:${escapeHtml(bgMeta.textColor)}"><i data-lucide="${escapeHtml(getLucideIconName(cfg.icon))}" aria-hidden="true"></i></div>`;
   }
   if (cfg.type === 'emoji') {
     const bgMeta = getAvatarBgMeta(cfg.bg);
@@ -161,9 +189,10 @@ export function renderPersonasGrid(personas, allExpedientes) {
   const grid = document.getElementById('personasGrid');
   const orderedPersonas = [...personas].sort((a, b) => getPersonaSortRank(a) - getPersonaSortRank(b));
   const cardsHtml = orderedPersonas
-    .map((p) => {
+    .map((p, idx) => {
       const count = allExpedientes.filter((e) => e.encargado === p.id).length;
       const label = count === 1 ? '1 expediente' : `${count} expedientes`;
+      const indexLabel = String(idx + 1).padStart(2, '0');
 
       return `
         <article class="persona-card" role="button" tabindex="0" data-persona-id="${escapeHtml(p.id)}" data-magnetic="card">
@@ -177,28 +206,36 @@ export function renderPersonasGrid(personas, allExpedientes) {
             title="Eliminar perfil"
             aria-label="Eliminar perfil de ${escapeHtml(p.nombre)}"
           >
-            <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+            <i data-lucide="trash-2" aria-hidden="true"></i>
           </button>
-          <div class="persona-avatar-wrap">
-            <div class="avatar-orbit" aria-hidden="true"></div>
-            ${renderPersonaAvatarMarkup(p)}
-            <button
-              type="button"
-              class="btn-edit-avatar"
-              data-action="edit-avatar"
-              data-persona-id="${escapeHtml(p.id)}"
-              data-persona-name="${escapeHtml(p.nombre)}"
-              title="Personalizar avatar"
-              aria-label="Personalizar avatar de ${escapeHtml(p.nombre)}"
-            >
-              <span class="material-symbols-outlined" aria-hidden="true">edit</span>
-            </button>
+          <div class="persona-card-top">
+            <div class="persona-avatar-wrap">
+              <div class="avatar-orbit" aria-hidden="true"></div>
+              ${renderPersonaAvatarMarkup(p)}
+              <button
+                type="button"
+                class="btn-edit-avatar"
+                data-action="edit-avatar"
+                data-persona-id="${escapeHtml(p.id)}"
+                data-persona-name="${escapeHtml(p.nombre)}"
+                title="Personalizar avatar"
+                aria-label="Personalizar avatar de ${escapeHtml(p.nombre)}"
+              >
+                <i data-lucide="pencil" aria-hidden="true"></i>
+              </button>
+            </div>
+            <span class="persona-index">${indexLabel}</span>
           </div>
           <div class="persona-meta-stack">
-            <div class="persona-name-row">
-              <h2 class="persona-name">${escapeHtml(p.nombre)}</h2>
+            <div class="persona-name-col">
+              <div class="persona-name-row">
+                <h2 class="persona-name">${escapeHtml(p.nombre)}</h2>
+              </div>
+              <span class="persona-count-pill">${label}</span>
             </div>
-            <span class="persona-count-pill">${label}</span>
+            <span class="persona-arrow" aria-hidden="true">
+              <i data-lucide="arrow-up-right"></i>
+            </span>
           </div>
         </article>
       `;
@@ -207,8 +244,9 @@ export function renderPersonasGrid(personas, allExpedientes) {
 
   const addCardHtml = `
     <button type="button" class="persona-card persona-card-add" id="btnOpenAddPersona" data-magnetic="card">
+      <div class="card-spotlight" aria-hidden="true"></div>
       <span class="persona-add-icon" aria-hidden="true">
-        <span class="material-symbols-outlined">person_add</span>
+        <i data-lucide="user-plus"></i>
       </span>
       <span class="persona-add-copy">
         <span class="persona-add-title">Agregar persona</span>
@@ -218,4 +256,5 @@ export function renderPersonasGrid(personas, allExpedientes) {
   `;
 
   grid.innerHTML = cardsHtml + addCardHtml;
+  refreshIcons();
 }
