@@ -501,7 +501,8 @@ export function isAnyModalOpen() {
     actuacionesModal,
     docViewerModal,
     driveConfigModal,
-    adminPanelModal
+    adminPanelModal,
+    document.getElementById('androidQuickSheet')
   ].some((modal) => modal && !modal.classList.contains('hidden'));
 }
 
