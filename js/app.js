@@ -17,6 +17,7 @@ import {
   renderKpis,
   renderPersonasGrid,
   renderSidebar,
+  renderStudioPulse,
   showToast
 } from './ui.js';
 import { findDuplicateGroups, getTodayFormatted } from './utils.js';
@@ -29,10 +30,19 @@ import {
   initMotionEngine,
   playWelcomeEntrance,
   playWorkspaceEntrance,
-  runViewTransition,
+  runSharedElementTransition,
   spawnCopyBurst,
+  syncThemeColorMeta,
   updateSlidingIndicator
 } from './motion.js';
+import {
+  closeAndroidQuickSheet,
+  initAndroidNavigation,
+  initBottomSheetGestures,
+  initTouchSpringFeedback,
+  openAndroidQuickSheet,
+  syncAndroidNavState
+} from './android-gestures.js';
 import {
   ADMIN_PIN,
   AUTO_SYNC_INTERVAL_MS,
@@ -117,10 +127,10 @@ import {
   btnDuplicatesPill,
   duplicatesPillLabel
 } from './state.js';
-import { aiState, bindAiEvents, closeAiPanel, loadAiHistory, refreshAiContextOptions, renderAiMessages } from './ai-assistant.js';
+import { aiState, bindAiEvents, closeAiPanel, loadAiHistory, openAiPanel, refreshAiContextOptions, renderAiMessages } from './ai-assistant.js';
 import { bindAvatarEvents, closeAvatarModal, closeDeletePersonaModal, setWelcomeEditMode } from './avatar-studio.js';
 import { bindActuacionesEvents, closeActuacionesModal, closeDocViewerModal, closeDriveConfigModal, openActuacionesModal, renderActuacionesModal } from './actuaciones.js';
-import { bindImportBackupEvents, closeClearModal, closeDuplicatesModal, closeImportModal, closeRestoreBackupModal } from './import-backup.js';
+import { bindImportBackupEvents, closeClearModal, closeDuplicatesModal, closeImportModal, closeRestoreBackupModal, openClearModal, openImportModal } from './import-backup.js';
 import { bindExpedienteModalEvents, closeExpedienteModal, openCreateModal, openEditModal } from './expediente-modal.js';
 
 let hasPlayedWelcomeIntro = false;
@@ -141,6 +151,8 @@ function refreshWorkspace() {
   const titleChanged = workspaceTitle.dataset.rawTitle !== nextTitle;
   workspaceTitle.dataset.rawTitle = nextTitle;
   workspaceTitle.textContent = nextTitle;
+  const compactTitleEl = document.getElementById('topbarCompactTitle');
+  if (compactTitleEl) compactTitleEl.textContent = nextTitle;
   workspaceSubtitle.textContent = persona
     ? isArchiveView
       ? `Expedientes archivados de ${persona.nombre}`
@@ -151,6 +163,7 @@ function refreshWorkspace() {
   if (activePersonaCount) activePersonaCount.textContent = String(activeCount);
 
   applyModeUiState();
+  syncAndroidNavState({ isEditorMode: state.editorMode });
   const visibleGrupos = getGruposForPersona(state.grupos, state.activePersonaId);
   if (
     state.activeGrupo &&
@@ -276,10 +289,11 @@ function closeAllModalsSilently() {
   if (driveConfigModal && !driveConfigModal.classList.contains('hidden')) closeDriveConfigModal(true);
   if (actuacionesModal && !actuacionesModal.classList.contains('hidden')) closeActuacionesModal(true);
   if (adminPanelModal && !adminPanelModal.classList.contains('hidden')) closeAdminPanelModal(true);
+  closeAndroidQuickSheet(true);
 }
 
 
-function enterWorkspace(personaId, { skipHistory = false } = {}) {
+function enterWorkspace(personaId, { skipHistory = false, sourceEl = null } = {}) {
   const persona = state.personas.find((p) => p.id === personaId);
   if (!persona) return;
 
@@ -312,6 +326,7 @@ function enterWorkspace(personaId, { skipHistory = false } = {}) {
   setWelcomeEditMode(false);
   loadAiHistory(persona.id);
   closeAiPanel();
+  syncThemeColorMeta('workspace');
 
   const swap = () => {
     welcomeScreen.classList.add('hidden');
@@ -322,7 +337,12 @@ function enterWorkspace(personaId, { skipHistory = false } = {}) {
   if (skipHistory) {
     swap();
   } else {
-    runViewTransition(swap, persona.nombre);
+    const morphSource = sourceEl?.querySelector?.('.persona-avatar') || sourceEl;
+    runSharedElementTransition(swap, {
+      sourceEl: morphSource,
+      targetSelector: '#activePersonaAvatar',
+      direction: 'forward'
+    });
   }
 
   if (!skipHistory) {
@@ -339,12 +359,16 @@ function returnToWelcome({ skipHistory = false } = {}) {
   closeSidebarMobile();
   closeAiPanel();
 
+  const leavingPersonaId = state.activePersonaId;
   state.activePersonaId = null;
   state.editorMode = false;
   clearEditorUnlockedSession();
+  syncThemeColorMeta('welcome');
+
   const swapBack = () => {
     appShell.classList.add('hidden');
     renderPersonasGrid(state.personas, state.expedientes);
+    renderStudioPulse(state.personas, state.expedientes);
     welcomeScreen.classList.remove('hidden');
     attachMagneticCards(personasGrid);
     playWelcomeEntrance();
@@ -352,7 +376,14 @@ function returnToWelcome({ skipHistory = false } = {}) {
   if (skipHistory) {
     swapBack();
   } else {
-    runViewTransition(swapBack, 'Equipo Ñiquen Sandoval');
+    const targetAvatarSelector = leavingPersonaId
+      ? `.persona-card[data-persona-id="${leavingPersonaId}"] .persona-avatar`
+      : '';
+    runSharedElementTransition(swapBack, {
+      sourceEl: activePersonaAvatar,
+      targetSelector: targetAvatarSelector,
+      direction: 'back'
+    });
   }
 
   if (!skipHistory) {
@@ -646,6 +677,7 @@ function refreshActiveView() {
     refreshWorkspace();
   } else {
     renderPersonasGrid(state.personas, state.expedientes);
+    renderStudioPulse(state.personas, state.expedientes);
   }
 }
 
@@ -688,6 +720,7 @@ async function loadData() {
   state.grupos = fetchGrupos();
   state.expedientes = getCachedExpedientes();
   renderPersonasGrid(state.personas, state.expedientes);
+  renderStudioPulse(state.personas, state.expedientes);
   attachMagneticCards(personasGrid);
   if (!hasPlayedWelcomeIntro && !(window.location.hash || '').startsWith('#/perfil/')) {
     hasPlayedWelcomeIntro = true;
@@ -736,6 +769,35 @@ async function loadData() {
 
 function bindEvents() {
   attachMagneticButtons(document);
+  initTouchSpringFeedback();
+  initBottomSheetGestures({
+    onCloseSidebar: closeSidebarMobile,
+    onCloseQuickSheet: closeAndroidQuickSheet
+  });
+  initAndroidNavigation({
+    getContextData: () => ({
+      personas: state.personas,
+      activePersonaId: state.activePersonaId,
+      expedientes: state.expedientes,
+      isEditorMode: state.editorMode
+    }),
+    onGoHome: () => returnToWelcome(),
+    onOpenSections: openSidebarMobile,
+    onOpenCreate: openCreateModal,
+    onFocusSearch: () => {
+      searchInput?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => searchInput?.focus(), 220);
+    },
+    onSelectPersona: (targetId, sourceEl) => enterWorkspace(targetId, { sourceEl }),
+    onToggleMode: () => {
+      if (state.editorMode) btnModeRead.click();
+      else btnModeEdit.click();
+    },
+    onOpenImport: openImportModal,
+    onOpenAi: openAiPanel,
+    onOpenAdmin: openAdminPanelModal,
+    onOpenClear: openClearModal
+  });
   bindAvatarEvents({ refreshActiveView, enterWorkspace, openAddPersonaModal });
   bindExpedienteModalEvents({ refreshWorkspace, applySyncFeedback, copyPhoneToClipboard });
   bindActuacionesEvents({ refreshWorkspace, applySyncFeedback });
@@ -759,6 +821,7 @@ function bindEvents() {
     });
     state.personas = fetchPersonas();
     renderPersonasGrid(state.personas, state.expedientes);
+    renderStudioPulse(state.personas, state.expedientes);
     closeAddPersonaModal();
     showToast(`Encargado "${created.nombre}" agregado`);
   });
@@ -766,6 +829,16 @@ function bindEvents() {
   // Switch Persona Dropdown, Top-left Brand Back Button & Mode Selector
   btnSwitchPersona?.addEventListener('click', (e) => {
     e.stopPropagation();
+    if (window.matchMedia('(max-width: 860px)').matches) {
+      openAndroidQuickSheet({
+        personas: state.personas,
+        activePersonaId: state.activePersonaId,
+        expedientes: state.expedientes,
+        isEditorMode: state.editorMode,
+        onSelectPersona: (targetId, sourceEl) => enterWorkspace(targetId, { sourceEl })
+      });
+      return;
+    }
     togglePersonaDropdown();
   });
 
@@ -988,6 +1061,9 @@ function bindEvents() {
       }
       if (!actuacionesModal.classList.contains('hidden')) closeActuacionesModal();
       if (adminPanelModal && !adminPanelModal.classList.contains('hidden')) closeAdminPanelModal();
+      if (!document.getElementById('androidQuickSheet')?.classList.contains('hidden')) {
+        closeAndroidQuickSheet();
+      }
     }
   });
 
