@@ -197,6 +197,7 @@ export const actuacionesState = {
 };
 
 // Backup & Restore Controls
+export const avatarModal = document.getElementById('avatarModal');
 export const btnDownloadBackup = document.getElementById('btnDownloadBackup');
 export const btnOpenRestoreBackup = document.getElementById('btnOpenRestoreBackup');
 export const restoreBackupBackdrop = document.getElementById('restoreBackupBackdrop');
@@ -207,7 +208,6 @@ export const restoreFileSummary = document.getElementById('restoreFileSummary');
 export const restoreBackupPin = document.getElementById('restore_backup_pin');
 export const restoreBackupError = document.getElementById('restoreBackupError');
 export const btnConfirmRestoreBackup = document.getElementById('btnConfirmRestoreBackup');
-let pendingRestorePayload = null;
 
 // Clear List Modal Controls
 export const clearBackdrop = document.getElementById('clearBackdrop');
