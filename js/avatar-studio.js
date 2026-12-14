@@ -1,6 +1,6 @@
 import { deletePersona, fetchGrupos, fetchPersonas, getCachedExpedientes, updatePersonaProfile } from './api.js';
-import { AVATAR_ICONS, AVATAR_PASTEL_SWATCHES, applyAvatarToElement, parseAvatarConfig, renderPersonasGrid, showToast } from './ui.js';
-import { animateModalOpen, attachMagneticCards } from './motion.js';
+import { AVATAR_ICONS, AVATAR_PASTEL_SWATCHES, applyAvatarToElement, getLucideIconName, parseAvatarConfig, renderPersonasGrid, showToast } from './ui.js';
+import { animateModalOpen, attachMagneticCards, refreshIcons, updateSlidingIndicator } from './motion.js';
 import {
   DELETE_PROFILE_PIN,
   activePersonaAvatar,
@@ -53,7 +53,10 @@ function setWelcomeEditMode(enabled) {
     btnToggleWelcomeEdit.setAttribute('aria-pressed', String(welcomeEditMode));
   }
   if (btnToggleWelcomeEditIcon) {
-    btnToggleWelcomeEditIcon.textContent = welcomeEditMode ? 'check' : 'edit';
+    btnToggleWelcomeEditIcon.innerHTML = welcomeEditMode
+      ? '<i data-lucide="check"></i>'
+      : '<i data-lucide="pencil"></i>';
+    refreshIcons();
   }
   if (btnToggleWelcomeEditText) {
     btnToggleWelcomeEditText.textContent = welcomeEditMode ? 'Listo' : 'Editar';
@@ -128,11 +131,13 @@ function renderAvatarModalUI() {
 
   avatarEmojiGrid.innerHTML = AVATAR_ICONS.map((ic) => {
     const active = !avatarDraft.customEmoji && ic.id === avatarDraft.icon ? ' active' : '';
-    return `<button type="button" class="avatar-emoji-btn${active}" data-icon-choice="${ic.id}" aria-label="${ic.label}" aria-selected="${Boolean(active)}"><span class="material-symbols-outlined" aria-hidden="true">${ic.id}</span></button>`;
+    return `<button type="button" class="avatar-emoji-btn${active}" data-icon-choice="${ic.id}" aria-label="${ic.label}" aria-selected="${Boolean(active)}"><i data-lucide="${getLucideIconName(ic.id)}" aria-hidden="true"></i></button>`;
   }).join('');
 
   avatarMonogramInput.value = avatarDraft.monogramText;
   avatarCustomEmoji.value = avatarDraft.customEmoji;
+  refreshIcons();
+  updateSlidingIndicator('#avatarModeSegmented');
 }
 
 function openAvatarModal(personaId, { focusName = false } = {}) {
@@ -415,7 +420,7 @@ export function bindAvatarEvents({ refreshActiveView, enterWorkspace, openAddPer
       return;
     }
     if (avatarDraft.tab === 'photo' && !avatarDraft.photoDataUrl && !avatarDraft.resetRequested) {
-      showToast('Elige una foto primero o selecciona Monograma/Emoji.', 'error');
+      showToast('Elige una foto primero o selecciona Monograma/Ícono.', 'error');
       return;
     }
     const saveBtn = document.getElementById('btnSaveAvatar');
