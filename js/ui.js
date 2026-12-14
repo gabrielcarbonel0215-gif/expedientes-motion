@@ -6,7 +6,7 @@ import {
   getEspecialidadMeta,
   matchesGrupoSection
 } from './utils.js';
-import { animateKpiValue } from './motion.js';
+import { animateKpiValue, refreshIcons } from './motion.js';
 import { getEffectiveResoluciones } from './ui-modals.js';
 
 export {
@@ -14,9 +14,11 @@ export {
   AVATAR_GRADIENTS,
   AVATAR_ICONS,
   AVATAR_PASTEL_SWATCHES,
+  MATERIAL_TO_LUCIDE,
   applyAvatarToElement,
   getAvatarBgMeta,
   getAvatarGradientCss,
+  getLucideIconName,
   parseAvatarConfig,
   renderPersonasGrid
 } from './ui-avatars.js';
@@ -29,17 +31,17 @@ export {
 } from './ui-modals.js';
 
 const SIDEBAR_ICONS = {
-  Todas: '<svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
-  Laboral: '<svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
-  Civil: '<svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M3 14l2-7 2 7a2 2 0 0 1-4 0z"/><path d="M17 14l2-7 2 7a2 2 0 0 1-4 0z"/></svg>',
-  Familia: '<svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
-  Penal: '<svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
-  'Contencioso Adm.': '<svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>',
-  Constitucional: '<svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
-  Otros: '<svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
-  Tag: '<svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>',
-  FolderPlus: '<svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>',
-  Archivados: '<svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>'
+  Todas: '<i data-lucide="layers" class="sidebar-nav-icon" aria-hidden="true"></i>',
+  Laboral: '<i data-lucide="briefcase" class="sidebar-nav-icon" aria-hidden="true"></i>',
+  Civil: '<i data-lucide="scale" class="sidebar-nav-icon" aria-hidden="true"></i>',
+  Familia: '<i data-lucide="users" class="sidebar-nav-icon" aria-hidden="true"></i>',
+  Penal: '<i data-lucide="shield" class="sidebar-nav-icon" aria-hidden="true"></i>',
+  'Contencioso Adm.': '<i data-lucide="landmark" class="sidebar-nav-icon" aria-hidden="true"></i>',
+  Constitucional: '<i data-lucide="book-open" class="sidebar-nav-icon" aria-hidden="true"></i>',
+  Otros: '<i data-lucide="folder" class="sidebar-nav-icon" aria-hidden="true"></i>',
+  Tag: '<i data-lucide="tag" class="sidebar-nav-icon" aria-hidden="true"></i>',
+  FolderPlus: '<i data-lucide="folder-plus" class="sidebar-nav-icon" aria-hidden="true"></i>',
+  Archivados: '<i data-lucide="archive" class="sidebar-nav-icon" aria-hidden="true"></i>'
 };
 
 function renderSidebarCount(count) {
@@ -138,6 +140,7 @@ export function renderSidebar(
   `;
 
   nav.innerHTML = allItemHtml + espItemsHtml + seccionesHtml + archiveHtml;
+  refreshIcons();
 }
 
 function renderPhoneActions(phone) {
@@ -148,16 +151,11 @@ function renderPhoneActions(phone) {
   return `
     <div class="phone-actions">
       <button type="button" class="phone-chip" data-action="copy-phone" data-phone="${safePhone}" title="Copiar teléfono">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-        </svg>
+        <i data-lucide="copy" aria-hidden="true"></i>
         <span>${safePhone}</span>
       </button>
       <a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="phone-chip phone-chip-wa" data-action="whatsapp" title="Abrir WhatsApp">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-        </svg>
+        <i data-lucide="message-circle" aria-hidden="true"></i>
         <span>WA</span>
       </a>
     </div>
@@ -233,12 +231,7 @@ function renderParteName(name, isPatrocinado, secondaryClass = '', copyLabel = '
 function renderUnarchiveButton(item) {
   return `
     <button type="button" class="btn-unarchive" data-action="unarchive" data-id="${escapeHtml(item.id)}" title="Sacar de archivados">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polyline points="21 8 21 21 3 21 3 8"></polyline>
-        <rect x="1" y="3" width="22" height="5" rx="1"></rect>
-        <polyline points="9.5 14 12 11.5 14.5 14"></polyline>
-        <line x1="12" y1="11.5" x2="12" y2="17"></line>
-      </svg>
+      <i data-lucide="archive-restore" aria-hidden="true"></i>
       <span>Desarchivar</span>
     </button>
   `;
@@ -266,14 +259,14 @@ function renderActuacionesCell(item) {
     <div class="actuaciones-stack">
       <button type="button" class="actuacion-chip is-resoluciones${resList.length ? ' has-items' : ''}" data-action="open-actuaciones" data-tab="resoluciones" data-id="${id}" title="${escapeHtml(resTitle)}">
         <span class="actuacion-chip-main">
-          <span class="material-symbols-outlined actuacion-chip-icon" aria-hidden="true">description</span>
+          <span class="actuacion-chip-icon" aria-hidden="true"><i data-lucide="file-text"></i></span>
           <span class="actuacion-chip-label">${resLabel}</span>
         </span>
         <span class="actuacion-chip-count">${resList.length}</span>
       </button>
       <button type="button" class="actuacion-chip is-escritos${escList.length ? ' has-items' : ''}" data-action="open-actuaciones" data-tab="escritos" data-id="${id}" title="${escapeHtml(escTitle)}">
         <span class="actuacion-chip-main">
-          <span class="material-symbols-outlined actuacion-chip-icon" aria-hidden="true">edit_note</span>
+          <span class="actuacion-chip-icon" aria-hidden="true"><i data-lucide="file-pen-line"></i></span>
           <span class="actuacion-chip-label">${escLabel}</span>
         </span>
         <span class="actuacion-chip-count">${escList.length}</span>
@@ -375,7 +368,7 @@ export function renderExpedientes(
           <td class="col-row-actions">
             <div class="row-actions-center">
               <button type="button" class="btn-row-edit" data-action="edit-expediente" data-id="${id}" title="Editar expediente" aria-label="Editar expediente">
-                <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                <i data-lucide="pencil" aria-hidden="true"></i>
               </button>
             </div>
           </td>
@@ -404,7 +397,7 @@ export function renderExpedientes(
             <div class="mobile-card-top-actions">
               ${renderFechaRevision(item.fecha_revision)}
               <button type="button" class="btn-row-edit" data-action="edit-expediente" data-id="${id}" title="Editar expediente" aria-label="Editar expediente">
-                <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                <i data-lucide="pencil" aria-hidden="true"></i>
               </button>
             </div>
           </div>
@@ -434,4 +427,5 @@ export function renderExpedientes(
       `;
     })
     .join('');
+  refreshIcons();
 }
