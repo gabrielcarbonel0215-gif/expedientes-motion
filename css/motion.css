@@ -1,8 +1,23 @@
 /* =========================================================
-   MOTION GRAPHICS LAYER — CANVAS, CURTAIN, MAGNETIC SPOTLIGHT
+   MOTION GRAPHICS LAYER — 60FPS GPU CHOREOGRAPHY
    ========================================================= */
 
-/* 1. Ambient Canvas Stage */
+/* 1. Hairline Scroll Progress Meter */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 995;
+  background: linear-gradient(90deg, var(--accent), var(--accent-bright));
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* 2. Restrained Architectural Canvas Stage */
 #welcomeMotionCanvas {
   position: fixed;
   inset: 0;
@@ -10,14 +25,10 @@
   height: 100%;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.92;
+  opacity: 0.85;
 }
 
-[data-theme="light"] #welcomeMotionCanvas {
-  opacity: 0.45;
-}
-
-/* 2. Kinetic Diagonal View Curtain */
+/* 3. Editorial Shutter Transition Curtain (GPU Transform Only) */
 .kinetic-curtain {
   position: fixed;
   inset: 0;
@@ -26,8 +37,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(125deg, #050811 0%, #0D1935 52%, #172B59 100%);
-  transform: translateX(-115%);
+  background: #06070A;
+  transform: translateY(-106%);
   opacity: 0;
   will-change: transform, opacity;
 }
@@ -35,44 +46,100 @@
 .kinetic-curtain::after {
   content: '';
   position: absolute;
-  top: 0;
-  right: -2px;
+  left: 0;
+  right: 0;
   bottom: 0;
-  width: 4px;
-  background: linear-gradient(180deg, var(--accent-cyan), var(--accent), var(--accent-indigo));
-  box-shadow: 0 0 28px var(--accent-cyan);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), var(--accent-bright), transparent);
+}
+
+.kinetic-curtain-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.kinetic-curtain-index {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(212, 175, 106, 0.72);
 }
 
 .kinetic-curtain-badge {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 22px;
+  padding: 10px 22px;
   border-radius: 999px;
-  border: 1px solid rgba(34, 211, 238, 0.3);
-  background: rgba(15, 23, 42, 0.72);
-  color: #F8FAFC;
+  border: 1px solid rgba(212, 175, 106, 0.34);
+  background: rgba(17, 20, 28, 0.86);
+  color: #F4F2EC;
   font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .kinetic-curtain-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: #22D3EE;
-  box-shadow: 0 0 12px #22D3EE;
+  background: #D4AF6A;
 }
 
-/* 3. Magnetic 3D Tilt & Radial Cursor Spotlight */
-[data-magnetic] {
+/* 4. Masked Kinetic Typography */
+.k-word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.k-word-inner {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* 5. Liquid Sweep Hover on Primary / Editorial Pill Buttons */
+.btn-kinetic {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-kinetic::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(212, 175, 106, 0.16);
+  transform: translateY(104%);
+  transition: transform 0.42s var(--ease-expo);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.btn-primary.btn-kinetic::before {
+  background: var(--cta-hover-bg);
+}
+
+.btn-kinetic:hover:not(:disabled)::before {
+  transform: translateY(0%);
+}
+
+/* 6. Magnetic 3D Tilt & Specular Cursor Spotlight */
+[data-magnetic="card"],
+[data-magnetic="kpi"] {
   position: relative;
   transform-style: preserve-3d;
   will-change: transform;
   overflow: hidden;
+}
+
+[data-magnetic="button"] {
+  will-change: transform;
 }
 
 .card-spotlight {
@@ -81,21 +148,21 @@
   pointer-events: none;
   z-index: 0;
   opacity: 0;
-  transition: opacity 0.28s ease;
+  transition: opacity 0.32s ease;
   background: radial-gradient(
-    260px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    rgba(34, 211, 238, 0.16),
-    rgba(59, 130, 246, 0.06) 45%,
-    transparent 72%
+    280px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(212, 175, 106, 0.13),
+    rgba(255, 255, 255, 0.03) 48%,
+    transparent 74%
   );
 }
 
 [data-theme="light"] .card-spotlight {
   background: radial-gradient(
-    260px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    rgba(37, 99, 235, 0.12),
-    rgba(14, 165, 233, 0.04) 45%,
-    transparent 72%
+    280px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(154, 114, 40, 0.11),
+    rgba(13, 15, 20, 0.025) 48%,
+    transparent 74%
   );
 }
 
@@ -104,32 +171,32 @@
   opacity: 1;
 }
 
-/* 4. Orbital Avatar Halo Ring */
+/* 7. Architectural Halo Ring on Avatar Wrap */
 .avatar-orbit {
   position: absolute;
   inset: -6px;
   border-radius: 50%;
   pointer-events: none;
-  padding: 2px;
+  padding: 1.5px;
   background: conic-gradient(
     from 0deg,
     transparent 0deg,
-    var(--accent-cyan) 75deg,
-    var(--accent) 160deg,
-    transparent 230deg,
+    var(--accent) 80deg,
+    var(--accent-bright) 145deg,
+    transparent 215deg,
     transparent 360deg
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  opacity: 0.22;
-  transition: opacity 0.3s ease, transform 0.4s var(--ease-expo);
-  animation: orbitRotate 9s linear infinite;
+  opacity: 0.24;
+  transition: opacity 0.35s ease;
+  animation: orbitRotate 12s linear infinite;
 }
 
 .persona-card:hover .avatar-orbit {
-  opacity: 0.95;
-  animation-duration: 3.2s;
+  opacity: 0.92;
+  animation-duration: 4.5s;
 }
 
 @keyframes orbitRotate {
@@ -138,64 +205,72 @@
   }
 }
 
-/* 5. Theme Toggle Kinetic Button */
+/* 8. Editorial Theme Toggle Pill */
 .btn-theme-toggle {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
+  justify-content: center;
+  gap: 8px;
+  padding: 7px 14px;
   border-radius: 999px;
   border: 1px solid var(--border-subtle);
   background: var(--surface-subtle);
   color: var(--text-primary);
+  font-family: var(--font-heading);
   font-size: 12px;
   font-weight: 600;
-  transition: transform 0.2s var(--ease-spring), border-color 0.2s ease, background-color 0.2s ease;
+  box-shadow: var(--specular-top);
+  transition: transform 0.25s var(--ease-spring), border-color 0.25s ease, background-color 0.25s ease;
 }
 
 .btn-theme-toggle:hover {
-  border-color: var(--accent-cyan);
-  transform: translateY(-1px);
+  border-color: var(--border-gold);
 }
 
-.btn-theme-toggle .material-symbols-outlined {
-  font-size: 17px;
-  color: var(--accent-cyan);
+.btn-theme-toggle .lucide {
+  color: var(--accent);
 }
 
-/* 6. Copyable Field — Borderless Hover & Tactile Electric Cyan Burst */
+.btn-theme-icon-only {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+}
+
+/* 9. Click-to-Copy Borderless Hover & Ice-Sky Spring Burst */
 .copyable-field {
   position: relative;
   cursor: copy;
   border-radius: 6px;
-  padding: 1px 4px;
-  margin: -1px -4px;
-  transition: background-color 0.18s ease, color 0.18s ease, text-shadow 0.18s ease;
+  padding: 1px 5px;
+  margin: -1px -5px;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .copyable-field:hover {
-  background: rgba(34, 211, 238, 0.08);
+  background: var(--surface-hover);
 }
 
 .copyable-field.is-copied {
   background: var(--copy-bg) !important;
   color: var(--copy-text) !important;
-  box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.35), 0 4px 14px var(--copy-glow);
+  box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.38), 0 4px 14px var(--copy-glow);
 }
 
 .copy-burst-pill {
   position: fixed;
   z-index: 990;
   pointer-events: none;
-  padding: 4px 10px;
+  padding: 5px 12px;
   border-radius: 999px;
-  background: #0F172A;
-  color: #22D3EE;
-  border: 1px solid rgba(34, 211, 238, 0.55);
-  box-shadow: 0 6px 20px rgba(34, 211, 238, 0.35);
+  background: #0B0D12;
+  color: #7DD3FC;
+  border: 1px solid rgba(125, 211, 252, 0.45);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
   font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   transform: translate(-50%, -100%);
   animation: copyBurstFloat 0.72s var(--ease-expo) forwards;
 }
@@ -203,11 +278,11 @@
 @keyframes copyBurstFloat {
   0% {
     opacity: 0;
-    transform: translate(-50%, -40%) scale(0.75);
+    transform: translate(-50%, -30%) scale(0.76);
   }
-  25% {
+  28% {
     opacity: 1;
-    transform: translate(-50%, -115%) scale(1.04);
+    transform: translate(-50%, -115%) scale(1.03);
   }
   100% {
     opacity: 0;
@@ -215,7 +290,7 @@
   }
 }
 
-/* 7. Sliding Active Pill Bar Support */
+/* 10. Sliding Active Pill Bar Support */
 .has-sliding-indicator {
   position: relative;
 }
@@ -225,40 +300,38 @@
   top: 4px;
   left: 0;
   height: calc(100% - 8px);
-  border-radius: 9px;
-  background: var(--accent-soft);
-  border: 1px solid rgba(59, 130, 246, 0.38);
+  border-radius: 999px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--specular-top), 0 2px 8px rgba(0, 0, 0, 0.16);
   pointer-events: none;
   z-index: 0;
-  transition: transform 0.32s var(--ease-spring), width 0.32s var(--ease-spring), opacity 0.2s ease;
+  transition: transform 0.38s var(--ease-spring), width 0.38s var(--ease-spring), opacity 0.2s ease;
 }
 
 .has-sliding-indicator > button,
 .has-sliding-indicator > .segment-btn,
+.has-sliding-indicator > .mode-btn,
 .has-sliding-indicator > .actuaciones-tab-btn,
-.has-sliding-indicator > .avatar-mode-btn {
+.has-sliding-indicator > .avatar-tab-btn {
   position: relative;
   z-index: 1;
 }
 
-/* 8. Accessibility: Reduced Motion */
+/* 11. Reduced Motion Safeguard */
 @media (prefers-reduced-motion: reduce) {
-  #welcomeMotionCanvas {
-    display: none !important;
-  }
+  #welcomeMotionCanvas,
+  .scroll-progress-bar,
   .kinetic-curtain {
     display: none !important;
   }
-  .avatar-orbit,
-  .spinner,
-  .toast,
-  .toast-progress,
-  .copy-burst-pill {
+  .avatar-orbit {
     animation: none !important;
   }
   *,
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }
