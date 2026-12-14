@@ -1,0 +1,430 @@
+/* =========================================================
+   WELCOME STAGE — ASYMMETRIC KINETIC STUDIO
+   ========================================================= */
+.welcome-screen {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(300px, 38%) 1fr;
+  background: var(--bg);
+  overflow-x: hidden;
+}
+
+/* Left Brand Wall — Ñiquen Sandoval */
+.welcome-brand-panel {
+  position: relative;
+  z-index: 2;
+  background: var(--welcome-brand-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 36px;
+  border-right: 1px solid rgba(56, 189, 248, 0.16);
+  overflow: hidden;
+}
+
+.welcome-brand-panel::before {
+  content: '';
+  position: absolute;
+  inset: -25%;
+  background:
+    radial-gradient(circle at 30% 25%, rgba(59, 130, 246, 0.18), transparent 48%),
+    radial-gradient(circle at 75% 75%, rgba(34, 211, 238, 0.12), transparent 52%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.welcome-brand-logo-wrap {
+  position: relative;
+  z-index: 1;
+  width: min(320px, 85%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+/* Smooth radial mask removes any rectangular background tone behind logo */
+.welcome-brand-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: 50%;
+  -webkit-mask-image: radial-gradient(closest-side, #000 74%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 74%, transparent 100%);
+  filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.65));
+}
+
+.welcome-brand-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(96, 165, 250, 0.25);
+  color: #BAE6FD;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Right Kinetic Stage */
+.welcome-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 24px 40px 28px;
+}
+
+.welcome-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+}
+
+.welcome-edit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s var(--ease-expo);
+}
+
+.welcome-edit-pill:hover {
+  border-color: var(--accent);
+}
+
+.welcome-edit-pill.is-active {
+  background: var(--accent);
+  color: #FFFFFF;
+  border-color: var(--accent);
+}
+
+.welcome-edit-pill .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.welcome-container {
+  flex: 1;
+  width: 100%;
+  max-width: 740px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 28px 0;
+}
+
+.welcome-header {
+  margin-bottom: 28px;
+  text-align: center;
+}
+
+.welcome-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.6vw, 40px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+
+/* Persona Cards Grid */
+.personas-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.persona-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 16px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(14px);
+  cursor: pointer;
+  transition: border-color 0.25s ease, box-shadow 0.28s var(--ease-expo), background-color 0.25s ease;
+}
+
+.persona-card:hover {
+  border-color: rgba(34, 211, 238, 0.45);
+  box-shadow: var(--shadow-md), 0 0 24px rgba(59, 130, 246, 0.14);
+}
+
+.persona-card:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+.persona-avatar-wrap {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+}
+
+.persona-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #2563EB, #4F46E5);
+  background-size: cover;
+  background-position: center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 6px 16px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+  transition: transform 0.3s var(--ease-spring);
+}
+
+.persona-card:hover .persona-avatar {
+  transform: scale(1.06);
+}
+
+.persona-avatar-icon {
+  font-size: 32px;
+}
+
+.persona-avatar-photo {
+  background-color: var(--surface-subtle);
+}
+
+/* Single edit pencil on persona avatar (no duplicate pencil!) */
+.btn-edit-avatar,
+.btn-delete-persona {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-solid);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.75);
+  transition: opacity 0.22s ease, transform 0.24s var(--ease-spring), background-color 0.2s ease, color 0.2s ease;
+  z-index: 3;
+}
+
+.btn-edit-avatar {
+  right: -4px;
+  bottom: -4px;
+}
+
+.btn-delete-persona {
+  top: 10px;
+  right: 10px;
+  color: var(--danger);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+.welcome-screen.is-editing-avatars .btn-edit-avatar,
+.welcome-screen.is-editing-avatars .btn-delete-persona,
+.welcome-screen.is-editing-personas .btn-edit-avatar,
+.welcome-screen.is-editing-personas .btn-delete-persona {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+.btn-edit-avatar:hover {
+  background: var(--accent);
+  color: #FFFFFF;
+  border-color: var(--accent);
+}
+
+.btn-delete-persona:hover {
+  background: var(--danger);
+  color: #FFFFFF;
+}
+
+.btn-edit-avatar .material-symbols-outlined,
+.btn-delete-persona .material-symbols-outlined {
+  font-size: 15px;
+}
+
+.persona-meta-stack {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+}
+
+.persona-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.persona-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.persona-count-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Add Persona Card spanning full grid row */
+.persona-card-add {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  justify-content: flex-start;
+  padding: 14px 20px;
+  gap: 14px;
+  border-style: dashed;
+  border-color: var(--border-strong);
+  background: rgba(59, 130, 246, 0.05);
+}
+
+.persona-card-add:hover {
+  background: rgba(59, 130, 246, 0.12);
+  border-color: var(--accent-cyan);
+}
+
+.persona-add-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent-cyan);
+}
+
+.persona-add-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.persona-add-title {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.persona-add-subtitle {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* Welcome Footer */
+.welcome-footer {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.welcome-footer-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.welcome-backup-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.welcome-backup-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--accent);
+}
+
+.welcome-backup-btn .material-symbols-outlined {
+  font-size: 16px;
+}
+
+@media (max-width: 960px) {
+  .welcome-screen {
+    grid-template-columns: 1fr;
+  }
+  .welcome-brand-panel {
+    padding: 36px 24px;
+    border-right: none;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+  }
+  .welcome-brand-logo-wrap {
+    width: min(210px, 70%);
+  }
+  .welcome-stage {
+    min-height: auto;
+    padding: 20px 18px 28px;
+  }
+  .personas-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .personas-grid {
+    grid-template-columns: 1fr;
+  }
+}
