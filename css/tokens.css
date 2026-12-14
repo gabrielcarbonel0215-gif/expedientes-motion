@@ -63,6 +63,16 @@
   --font-sans: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
+  --navy: #0B172A;
+  --gold: #D4AF37;
+  --gold-light: #EAD09B;
+  --bg-tonal-end: #0D111A;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -70,6 +80,7 @@
 [data-theme="light"] {
   color-scheme: light;
   --bg: #FAF8F5;
+  --bg-tonal-end: #F1ECE1;
   --bg-elevated: #FFFFFF;
   --surface: rgba(255, 255, 255, 0.94);
   --surface-solid: #FFFFFF;
@@ -128,7 +139,7 @@ html,
 body {
   margin: 0;
   padding: 0;
-  min-height: 100%;
+  min-height: 100dvh;
   background: var(--bg);
   color: var(--text-primary);
   font-family: var(--font-sans);
@@ -136,7 +147,10 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+  touch-action: manipulation;
+  overflow-x: clip;
   transition: background-color 0.4s var(--ease-expo), color 0.4s var(--ease-expo);
 }
 
