@@ -20,8 +20,14 @@
   align-items: center;
   justify-content: space-between;
   padding: 40px 36px;
-  border-right: 1px solid rgba(212, 175, 106, 0.16);
+  border-right: 3px solid #D4AF37;
+  box-shadow: 6px 0 32px rgba(212, 175, 55, 0.18);
   overflow: hidden;
+}
+
+[data-theme="dark"] .welcome-brand-panel {
+  border-right: 1px solid rgba(212, 175, 106, 0.22);
+  box-shadow: none;
 }
 
 .welcome-brand-panel::before {
@@ -29,8 +35,8 @@
   position: absolute;
   inset: -20%;
   background:
-    radial-gradient(circle at 50% 48%, rgba(212, 175, 106, 0.11), transparent 52%),
-    radial-gradient(circle at 18% 84%, rgba(212, 175, 106, 0.06), transparent 46%);
+    radial-gradient(circle at 50% 48%, rgba(212, 175, 55, 0.14), transparent 54%),
+    radial-gradient(circle at 18% 84%, rgba(212, 175, 55, 0.08), transparent 46%);
   pointer-events: none;
   z-index: 0;
 }
@@ -43,9 +49,19 @@
   left: 50%;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  border: 1px dashed rgba(212, 175, 106, 0.14);
+  border: 1px dashed rgba(212, 175, 55, 0.24);
+  animation: brandOrbitSpin 52s linear infinite;
   pointer-events: none;
   z-index: 1;
+}
+
+@keyframes brandOrbitSpin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
 }
 
 .welcome-brand-panel::after {
