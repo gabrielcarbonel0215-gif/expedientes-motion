@@ -12,26 +12,23 @@ import {
 } from './api.js';
 import {
   applyAvatarToElement,
+  getOrderedPersonas,
   renderDuplicatesModal,
   renderExpedientes,
   renderKpis,
   renderPersonasGrid,
   renderSidebar,
-  renderStudioPulse,
   showToast
 } from './ui.js';
 import { findDuplicateGroups, getTodayFormatted } from './utils.js';
 import {
-  animateKineticText,
   animateModalOpen,
-  animateTableCascade,
-  attachMagneticButtons,
-  attachMagneticCards,
+  animatePopoverOpen,
   initMotionEngine,
-  isPerfLiteMode,
   playWelcomeEntrance,
   playWorkspaceEntrance,
-  runSharedElementTransition,
+  refreshIcons,
+  runViewTransition,
   spawnCopyBurst,
   syncThemeColorMeta,
   updateSlidingIndicator
@@ -40,7 +37,6 @@ import {
   closeAndroidQuickSheet,
   initAndroidNavigation,
   initBottomSheetGestures,
-  initTouchSpringFeedback,
   openAndroidQuickSheet,
   syncAndroidNavState
 } from './android-gestures.js';
@@ -48,8 +44,10 @@ import {
   ADMIN_PIN,
   AUTO_SYNC_INTERVAL_MS,
   FOCUS_SYNC_THROTTLE_MS,
+  accountSheetList,
+  accountSwitchBackdrop,
+  accountSwitchSheet,
   activePersonaAvatar,
-  activePersonaCount,
   activePersonaName,
   actuacionesModal,
   addGrupoForm,
@@ -102,10 +100,9 @@ import {
   loadingBar,
   openAdminPanelModal,
   personaBackdrop,
-  personaDropdown,
-  personaDropdownList,
+  personaPopover,
+  personaPopoverList,
   personaSwitcher,
-  personasGrid,
   popModalHistory,
   pushModalHistory,
   restoreBackupModal,
@@ -136,7 +133,7 @@ import { bindExpedienteModalEvents, closeExpedienteModal, openCreateModal, openE
 
 let hasPlayedWelcomeIntro = false;
 
-function refreshWorkspace({ skipCascade = false } = {}) {
+function refreshWorkspace() {
   if (!state.activePersonaId) return;
   const persona = state.personas.find((p) => p.id === state.activePersonaId);
   const personaItems = getPersonaExpedientes();
@@ -147,21 +144,16 @@ function refreshWorkspace({ skipCascade = false } = {}) {
   const nextTitle = state.activeGrupo
     ? state.activeGrupo
     : state.especialidad === 'Todas'
-      ? 'Todas las especialidades'
+      ? 'Todas'
       : state.especialidad;
-  const titleChanged = workspaceTitle.dataset.rawTitle !== nextTitle;
-  workspaceTitle.dataset.rawTitle = nextTitle;
   workspaceTitle.textContent = nextTitle;
   const compactTitleEl = document.getElementById('topbarCompactTitle');
   if (compactTitleEl) compactTitleEl.textContent = nextTitle;
   workspaceSubtitle.textContent = persona
     ? isArchiveView
-      ? `Expedientes archivados de ${persona.nombre}`
-      : `Gestionando procesos de ${persona.nombre}`
+      ? `${persona.nombre} · Archivados`
+      : persona.nombre
     : '';
-
-  const activeCount = personaItems.filter((item) => !item.archivado).length;
-  if (activePersonaCount) activePersonaCount.textContent = String(activeCount);
 
   applyModeUiState();
   syncAndroidNavState({ isEditorMode: state.editorMode });
@@ -201,81 +193,121 @@ function refreshWorkspace({ skipCascade = false } = {}) {
   if (aiState.open) {
     renderAiMessages();
   }
-  if (!skipCascade) {
-    animateTableCascade();
-  }
-  attachMagneticCards(document.querySelector('.kpi-grid'));
   updateSlidingIndicator('.segmented-control');
   updateSlidingIndicator('#modeSegmented');
-  if (titleChanged) {
-    animateKineticText(workspaceTitle);
-  }
 }
 
 
-function renderPersonaDropdownList() {
-  if (!personaDropdownList) return;
-  personaDropdownList.innerHTML = '';
-  const others = state.personas.filter((p) => p.id !== state.activePersonaId);
-  others.forEach((persona, idx) => {
-    const count = state.expedientes.filter((e) => e.encargado === persona.id && !e.archivado).length;
+function renderAccountList(container, { isSheet = false } = {}) {
+  if (!container) return;
+  container.innerHTML = '';
+
+  const counts = {};
+  state.expedientes.forEach((e) => {
+    if (!e.archivado && !e.deleted) {
+      counts[e.encargado] = (counts[e.encargado] || 0) + 1;
+    }
+  });
+
+  const itemClass = isSheet ? 'account-sheet-item' : 'account-popover-item';
+  const ordered = getOrderedPersonas(state.personas);
+
+  ordered.forEach((persona) => {
+    const count = counts[persona.id] || 0;
+    const isActive = persona.id === state.activePersonaId;
+
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `owner-option${count === 0 ? ' zero' : ''}`;
-    btn.style.transitionDelay = `${(others.length - 1 - idx) * 22}ms`;
+    btn.className = `${itemClass}${isActive ? ' is-active' : ''}`;
     btn.dataset.switchPersonaId = persona.id;
+    if (!isSheet) {
+      btn.setAttribute('role', 'menuitemradio');
+      btn.setAttribute('aria-checked', String(isActive));
+    }
+
+    const left = document.createElement('span');
+    left.className = 'account-popover-item-left';
 
     const avEl = document.createElement('span');
     avEl.className = 'option-av';
-    applyAvatarToElement(avEl, persona);
+    applyAvatarToElement(avEl, persona, undefined, { skipIcons: true });
 
     const nameEl = document.createElement('span');
+    nameEl.className = 'account-popover-name';
     nameEl.textContent = persona.nombre;
 
-    const countEl = document.createElement('span');
-    countEl.className = 'option-count';
-    countEl.textContent = String(count);
+    left.append(avEl, nameEl);
 
-    btn.append(avEl, nameEl, countEl);
-    personaDropdownList.appendChild(btn);
+    const right = document.createElement('span');
+    right.className = 'account-popover-right';
+
+    const countEl = document.createElement('span');
+    countEl.className = 'account-popover-count';
+    countEl.textContent = String(count);
+    right.appendChild(countEl);
+
+    if (isActive) {
+      const checkIcon = document.createElement('i');
+      checkIcon.setAttribute('data-lucide', 'check');
+      checkIcon.className = 'account-check';
+      checkIcon.setAttribute('aria-hidden', 'true');
+      right.appendChild(checkIcon);
+    }
+
+    btn.append(left, right);
+    container.appendChild(btn);
   });
 
-  if (others.length > 0) {
-    const divider = document.createElement('span');
-    divider.className = 'tray-divider';
-    personaDropdownList.appendChild(divider);
-  }
+  refreshIcons();
 }
 
-function isPersonaDropdownOpen() {
-  return Boolean(personaSwitcher && personaSwitcher.classList.contains('is-open'));
+function isPersonaPopoverOpen() {
+  return Boolean(personaPopover && !personaPopover.classList.contains('hidden'));
 }
 
-function openPersonaDropdown() {
-  if (!personaDropdown || !personaSwitcher || !btnSwitchPersona || !personaDropdownList) return;
-  renderPersonaDropdownList();
+function openPersonaPopover() {
+  if (!personaPopover || !personaSwitcher || !btnSwitchPersona || !personaPopoverList) return;
+  renderAccountList(personaPopoverList, { isSheet: false });
+  personaPopover.classList.remove('hidden');
   personaSwitcher.classList.add('is-open');
   btnSwitchPersona.setAttribute('aria-expanded', 'true');
-  personaDropdown.setAttribute('aria-hidden', 'false');
+  animatePopoverOpen(personaPopover);
 }
 
-function closePersonaDropdown() {
-  if (!personaDropdown || !personaSwitcher || !btnSwitchPersona) return;
+function closePersonaPopover() {
+  if (!personaPopover || !personaSwitcher || !btnSwitchPersona) return;
+  personaPopover.classList.add('hidden');
   personaSwitcher.classList.remove('is-open');
   btnSwitchPersona.setAttribute('aria-expanded', 'false');
-  personaDropdown.setAttribute('aria-hidden', 'true');
 }
 
-function togglePersonaDropdown() {
-  if (isPersonaDropdownOpen()) {
-    closePersonaDropdown();
+function togglePersonaPopover() {
+  if (isPersonaPopoverOpen()) {
+    closePersonaPopover();
   } else {
-    openPersonaDropdown();
+    openPersonaPopover();
   }
+}
+
+function openAccountSheet() {
+  if (!accountSwitchBackdrop || !accountSwitchSheet || !accountSheetList) return;
+  renderAccountList(accountSheetList, { isSheet: true });
+  accountSwitchBackdrop.classList.remove('hidden');
+  accountSwitchSheet.classList.remove('hidden');
+  animateModalOpen(accountSwitchSheet);
+  pushModalHistory('accountSwitch');
+}
+
+function closeAccountSheet(silent = false) {
+  if (!accountSwitchBackdrop || !accountSwitchSheet) return;
+  accountSwitchBackdrop.classList.add('hidden');
+  accountSwitchSheet.classList.add('hidden');
+  if (!silent) popModalHistory('accountSwitch');
 }
 
 function closeAllModalsSilently() {
-  closePersonaDropdown();
+  closePersonaPopover();
+  closeAccountSheet(true);
   if (!expedienteModal.classList.contains('hidden')) closeExpedienteModal(true);
   if (!addPersonaModal.classList.contains('hidden')) closeAddPersonaModal(true);
   if (!importModal.classList.contains('hidden')) closeImportModal(true);
@@ -294,7 +326,7 @@ function closeAllModalsSilently() {
 }
 
 
-function enterWorkspace(personaId, { skipHistory = false, sourceEl = null } = {}) {
+function enterWorkspace(personaId, { skipHistory = false, replaceHistory = false } = {}) {
   const persona = state.personas.find((p) => p.id === personaId);
   if (!persona) return;
 
@@ -311,7 +343,6 @@ function enterWorkspace(personaId, { skipHistory = false, sourceEl = null } = {}
   }
   state.especialidad = 'Todas';
   state.activeGrupo = null;
-  if (workspaceTitle) delete workspaceTitle.dataset.rawTitle;
   state.filter = 'todos';
   state.search = '';
   searchInput.value = '';
@@ -338,29 +369,25 @@ function enterWorkspace(personaId, { skipHistory = false, sourceEl = null } = {}
   if (skipHistory) {
     swap();
   } else {
-    const morphSource = sourceEl?.querySelector?.('.persona-avatar') || sourceEl;
-    runSharedElementTransition(swap, {
-      sourceEl: morphSource,
-      targetSelector: '#activePersonaAvatar',
-      direction: 'forward'
-    });
+    runViewTransition(swap, { direction: 'forward' });
   }
 
   if (!skipHistory) {
-    window.history.pushState(
-      { view: 'workspace', personaId: persona.id, fromWelcome: true },
-      '',
-      buildProfileHash(persona)
-    );
+    const nextState = { view: 'workspace', personaId: persona.id, fromWelcome: true };
+    const nextHash = buildProfileHash(persona);
+    if (replaceHistory) {
+      window.history.replaceState(nextState, '', nextHash);
+    } else {
+      window.history.pushState(nextState, '', nextHash);
+    }
   }
 }
 
-function returnToWelcome({ skipHistory = false } = {}) {
+function returnToWelcome({ skipHistory = false, replaceHistory = false } = {}) {
   closeAllModalsSilently();
   closeSidebarMobile();
   closeAiPanel();
 
-  const leavingPersonaId = state.activePersonaId;
   state.activePersonaId = null;
   state.editorMode = false;
   clearEditorUnlockedSession();
@@ -369,26 +396,21 @@ function returnToWelcome({ skipHistory = false } = {}) {
   const swapBack = () => {
     appShell.classList.add('hidden');
     renderPersonasGrid(state.personas, state.expedientes);
-    renderStudioPulse(state.personas, state.expedientes);
     welcomeScreen.classList.remove('hidden');
-    attachMagneticCards(personasGrid);
     playWelcomeEntrance();
   };
   if (skipHistory) {
     swapBack();
   } else {
-    const targetAvatarSelector = leavingPersonaId
-      ? `.persona-card[data-persona-id="${leavingPersonaId}"] .persona-avatar`
-      : '';
-    runSharedElementTransition(swapBack, {
-      sourceEl: activePersonaAvatar,
-      targetSelector: targetAvatarSelector,
-      direction: 'back'
-    });
+    runViewTransition(swapBack, { direction: 'back' });
   }
 
   if (!skipHistory) {
-    window.history.pushState({ view: 'welcome' }, '', '#/');
+    if (replaceHistory) {
+      window.history.replaceState({ view: 'welcome' }, '', '#/');
+    } else {
+      window.history.pushState({ view: 'welcome' }, '', '#/');
+    }
   }
 }
 
@@ -436,9 +458,7 @@ function closeAddGrupoModal(silent = false) {
 function openEditorPinModal() {
   const persona = state.personas.find((p) => p.id === state.activePersonaId);
   editorPinTitle.textContent = persona ? `Modo Editor · ${persona.nombre}` : 'Modo Editor';
-  editorPinSubtitle.textContent = persona
-    ? `Ingresa la contraseña de ${persona.nombre} para habilitar la edición.`
-    : 'Ingresa tu contraseña para habilitar la edición.';
+  editorPinSubtitle.textContent = 'Ingresa el PIN para editar.';
   editorPinForm.reset();
   editorPinError.classList.add('hidden');
   editorPinInput.classList.remove('is-shaking');
@@ -678,7 +698,6 @@ function refreshActiveView() {
     refreshWorkspace();
   } else {
     renderPersonasGrid(state.personas, state.expedientes);
-    renderStudioPulse(state.personas, state.expedientes);
   }
 }
 
@@ -715,34 +734,12 @@ function startAutoSyncLoop() {
   });
 }
 
-function buildDataSignature(personas = [], grupos = [], expedientes = []) {
-  let maxPersonaTs = '';
-  for (let i = 0; i < personas.length; i++) {
-    const p = personas[i];
-    const ts = `${p.updated_at || p.created_at || ''}|${p.nombre || ''}|${p.avatar || ''}`;
-    if (ts > maxPersonaTs) maxPersonaTs = ts;
-  }
-  let maxExpTs = '';
-  for (let i = 0; i < expedientes.length; i++) {
-    const ts = expedientes[i].updated_at || '';
-    if (ts > maxExpTs) maxExpTs = ts;
-  }
-  return `${personas.length}:${maxPersonaTs}|${grupos.length}|${expedientes.length}:${maxExpTs}`;
-}
-
-let lastRenderedDataSignature = '';
-
 async function loadData() {
-  // 1. Carga instantánea desde caché localStorage (Instant-First)
+  // 1. Carga instantánea desde caché localStorage
   state.personas = fetchPersonas();
   state.grupos = fetchGrupos();
   state.expedientes = getCachedExpedientes();
-  const isColdCache = state.expedientes.length === 0;
-  lastRenderedDataSignature = buildDataSignature(state.personas, state.grupos, state.expedientes);
-
   renderPersonasGrid(state.personas, state.expedientes);
-  renderStudioPulse(state.personas, state.expedientes, { loading: isColdCache });
-  attachMagneticCards(personasGrid);
   if (!hasPlayedWelcomeIntro && !(window.location.hash || '').startsWith('#/perfil/')) {
     hasPlayedWelcomeIntro = true;
     playWelcomeEntrance();
@@ -772,25 +769,16 @@ async function loadData() {
   }
 
   // 2. Sincronización automática en segundo plano con Cloudflare Worker + D1
-  const showInitialBar = isColdCache && Boolean(state.activePersonaId);
+  const showInitialBar = state.expedientes.length === 0 && Boolean(state.activePersonaId);
   if (showInitialBar) loadingBar.classList.remove('hidden');
 
-  lastBackgroundSyncAt = Date.now();
   try {
     const res = await syncWithCloud();
-    const nextPersonas = res.personas || fetchPersonas();
-    const nextGrupos = res.grupos || fetchGrupos();
-    const nextRecords = res.records;
-    const nextSignature = buildDataSignature(nextPersonas, nextGrupos, nextRecords);
-
-    state.personas = nextPersonas;
-    state.grupos = nextGrupos;
-    state.expedientes = nextRecords;
-
-    if (nextSignature !== lastRenderedDataSignature || isColdCache) {
-      lastRenderedDataSignature = nextSignature;
-      refreshActiveView();
-    }
+    lastBackgroundSyncAt = Date.now();
+    state.personas = res.personas || fetchPersonas();
+    state.grupos = res.grupos || fetchGrupos();
+    state.expedientes = res.records;
+    refreshActiveView();
   } finally {
     if (showInitialBar) loadingBar.classList.add('hidden');
   }
@@ -798,17 +786,13 @@ async function loadData() {
 
 
 function bindEvents() {
-  attachMagneticButtons(document);
-  initTouchSpringFeedback();
   initBottomSheetGestures({
     onCloseSidebar: closeSidebarMobile,
-    onCloseQuickSheet: closeAndroidQuickSheet
+    onCloseQuickSheet: closeAndroidQuickSheet,
+    onCloseAccountSheet: closeAccountSheet
   });
   initAndroidNavigation({
     getContextData: () => ({
-      personas: state.personas,
-      activePersonaId: state.activePersonaId,
-      expedientes: state.expedientes,
       isEditorMode: state.editorMode
     }),
     onGoHome: () => returnToWelcome(),
@@ -816,9 +800,8 @@ function bindEvents() {
     onOpenCreate: openCreateModal,
     onFocusSearch: () => {
       searchInput?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      setTimeout(() => searchInput?.focus(), 220);
+      setTimeout(() => searchInput?.focus(), 180);
     },
-    onSelectPersona: (targetId, sourceEl) => enterWorkspace(targetId, { sourceEl }),
     onToggleMode: () => {
       if (state.editorMode) btnModeRead.click();
       else btnModeEdit.click();
@@ -851,40 +834,67 @@ function bindEvents() {
     });
     state.personas = fetchPersonas();
     renderPersonasGrid(state.personas, state.expedientes);
-    renderStudioPulse(state.personas, state.expedientes);
     closeAddPersonaModal();
     showToast(`Encargado "${created.nombre}" agregado`);
   });
 
-  // Switch Persona Dropdown, Top-left Brand Back Button & Mode Selector
+  // Switch Persona Popover (Desktop) & Bottom Sheet (Mobile)
   btnSwitchPersona?.addEventListener('click', (e) => {
     e.stopPropagation();
     if (window.matchMedia('(max-width: 860px)').matches) {
-      openAndroidQuickSheet({
-        personas: state.personas,
-        activePersonaId: state.activePersonaId,
-        expedientes: state.expedientes,
-        isEditorMode: state.editorMode,
-        onSelectPersona: (targetId, sourceEl) => enterWorkspace(targetId, { sourceEl })
-      });
+      openAccountSheet();
       return;
     }
-    togglePersonaDropdown();
+    togglePersonaPopover();
   });
 
-  personaDropdownList?.addEventListener('click', (e) => {
+  personaPopoverList?.addEventListener('click', (e) => {
     const itemBtn = e.target.closest('[data-switch-persona-id]');
     if (!itemBtn) return;
     const targetId = itemBtn.dataset.switchPersonaId;
-    closePersonaDropdown();
+    closePersonaPopover();
     if (targetId && targetId !== state.activePersonaId) {
       enterWorkspace(targetId);
     }
   });
 
+  document.getElementById('btnPopoverGoHome')?.addEventListener('click', () => {
+    closePersonaPopover();
+    returnToWelcome();
+  });
+
+  document.getElementById('btnCloseAccountSheet')?.addEventListener('click', () => closeAccountSheet());
+  accountSwitchBackdrop?.addEventListener('click', () => closeAccountSheet());
+
+  accountSheetList?.addEventListener('click', (e) => {
+    const itemBtn = e.target.closest('[data-switch-persona-id]');
+    if (!itemBtn) return;
+    const targetId = itemBtn.dataset.switchPersonaId;
+    closeAccountSheet(true);
+    if (targetId && targetId !== state.activePersonaId) {
+      enterWorkspace(targetId, { replaceHistory: true });
+    } else if (window.history.state?.modal === 'accountSwitch') {
+      popModalHistory('accountSwitch');
+    }
+  });
+
+  document.getElementById('btnAccountSheetHome')?.addEventListener('click', () => {
+    closeAccountSheet(true);
+    returnToWelcome({ replaceHistory: true });
+  });
+
+  window.matchMedia('(max-width: 860px)').addEventListener('change', () => {
+    closePersonaPopover();
+    closeAccountSheet(true);
+    if (state.activePersonaId) {
+      refreshWorkspace();
+      playWorkspaceEntrance();
+    }
+  });
+
   document.addEventListener('click', (e) => {
-    if (isPersonaDropdownOpen() && personaSwitcher && !personaSwitcher.contains(e.target)) {
-      closePersonaDropdown();
+    if (isPersonaPopoverOpen() && personaSwitcher && !personaSwitcher.contains(e.target)) {
+      closePersonaPopover();
     }
   });
 
@@ -941,7 +951,6 @@ function bindEvents() {
 
   // Sidebar Navigation & Mobile Toggle
   document.getElementById('btnToggleSidebar').addEventListener('click', openSidebarMobile);
-  document.getElementById('btnCloseSidebarMobile')?.addEventListener('click', closeSidebarMobile);
   sidebarBackdrop.addEventListener('click', closeSidebarMobile);
 
   sidebarNav.addEventListener('click', (e) => {
@@ -987,67 +996,33 @@ function bindEvents() {
     showToast(`Sección "${createdName || nombre}" agregada`);
   });
 
-  // Search (debounced 120ms, instant filtering with zero cascade animation)
-  let searchDebounceTimer = 0;
+  // Search
   searchInput.addEventListener('input', (e) => {
     state.search = e.target.value;
     btnClearSearch.classList.toggle('hidden', !state.search);
-    clearTimeout(searchDebounceTimer);
-    searchDebounceTimer = setTimeout(() => {
-      refreshWorkspace({ skipCascade: true });
-    }, 120);
+    refreshWorkspace();
   });
 
   btnClearSearch.addEventListener('click', () => {
-    clearTimeout(searchDebounceTimer);
     searchInput.value = '';
     state.search = '';
     btnClearSearch.classList.add('hidden');
-    refreshWorkspace({ skipCascade: true });
+    refreshWorkspace();
     searchInput.focus();
   });
 
-  // Re-render list when crossing the desktop/mobile 860px breakpoint
-  let lastCompactViewport = window.matchMedia('(max-width: 860px)').matches;
-  let breakpointTimer = 0;
-  window.addEventListener(
-    'resize',
-    () => {
-      clearTimeout(breakpointTimer);
-      breakpointTimer = setTimeout(() => {
-        const isNowCompact = window.matchMedia('(max-width: 860px)').matches;
-        if (isNowCompact !== lastCompactViewport) {
-          lastCompactViewport = isNowCompact;
-          if (state.activePersonaId) {
-            const personaItems = getPersonaExpedientes();
-            const activePersonaItems = personaItems.filter((item) => !item.archivado);
-            const isArchiveView = !state.activeGrupo && state.especialidad === 'Archivados';
-            renderExpedientes(getFilteredExpedientes(), {
-              hasAnyInPersona: activePersonaItems.length > 0,
-              isArchiveView,
-              isReadOnly: !state.editorMode
-            });
-            updateSlidingIndicator('.segmented-control');
-            updateSlidingIndicator('#modeSegmented');
-          }
-        }
-      }, 180);
-    },
-    { passive: true }
-  );
-
-  // Segmented Control (single delegated listener)
-  const segmentedControlEl = document.querySelector('.segmented-control');
-  segmentedControlEl?.addEventListener('click', (e) => {
-    const btn = e.target.closest('.segment-btn');
-    if (!btn) return;
-    segmentButtons.forEach((b) => {
-      const isSelected = b === btn;
-      b.classList.toggle('active', isSelected);
-      b.setAttribute('aria-selected', String(isSelected));
+  // Segmented Control
+  segmentButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      segmentButtons.forEach((b) => {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
+      state.filter = btn.dataset.filter;
+      refreshWorkspace();
     });
-    state.filter = btn.dataset.filter;
-    refreshWorkspace({ skipCascade: isPerfLiteMode() });
   });
 
   // Admin Panel Triggers
@@ -1102,8 +1077,12 @@ function bindEvents() {
         closeAiPanel();
         return;
       }
-      if (isPersonaDropdownOpen()) {
-        closePersonaDropdown();
+      if (isPersonaPopoverOpen()) {
+        closePersonaPopover();
+        return;
+      }
+      if (accountSwitchSheet && !accountSwitchSheet.classList.contains('hidden')) {
+        closeAccountSheet();
         return;
       }
       if (!expedienteModal.classList.contains('hidden')) closeExpedienteModal();

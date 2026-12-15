@@ -1,6 +1,6 @@
 import { deletePersona, fetchGrupos, fetchPersonas, getCachedExpedientes, updatePersonaProfile } from './api.js';
 import { AVATAR_ICONS, AVATAR_PASTEL_SWATCHES, applyAvatarToElement, getLucideIconName, parseAvatarConfig, renderPersonasGrid, showToast } from './ui.js';
-import { animateModalOpen, attachMagneticCards, refreshIcons, updateSlidingIndicator } from './motion.js';
+import { animateModalOpen, refreshIcons, updateSlidingIndicator } from './motion.js';
 import {
   DELETE_PROFILE_PIN,
   activePersonaAvatar,
@@ -438,7 +438,6 @@ export function bindAvatarEvents({ refreshActiveView, enterWorkspace, openAddPer
       state.expedientes = getCachedExpedientes();
       state.grupos = fetchGrupos();
       renderPersonasGrid(state.personas, state.expedientes);
-      attachMagneticCards(personasGrid);
       if (state.activePersonaId === oldId || state.activePersonaId === updated.id) {
         state.activePersonaId = updated.id;
         activePersonaName.textContent = updated.nombre;
@@ -478,7 +477,6 @@ export function bindAvatarEvents({ refreshActiveView, enterWorkspace, openAddPer
       state.personas = result.personas;
       state.expedientes = result.expedientes;
       renderPersonasGrid(state.personas, state.expedientes);
-      attachMagneticCards(personasGrid);
       closeDeletePersonaModal();
       showToast('Perfil y expedientes eliminados');
     } catch (err) {

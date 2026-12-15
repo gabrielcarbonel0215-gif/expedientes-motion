@@ -10,7 +10,7 @@ import {
 } from './api.js';
 import { renderDuplicatesModal, renderPersonasGrid, showToast } from './ui.js';
 import { analyzeImportDuplicates, ensureXlsxLoaded, findDuplicateGroups, getTodayFormatted, parseWorkbookSheets, readExcelWorkbook } from './utils.js';
-import { animateModalOpen, attachMagneticCards } from './motion.js';
+import { animateModalOpen } from './motion.js';
 import {
   DELETE_PROFILE_PIN,
   btnCleanAllDuplicates,
@@ -37,7 +37,6 @@ import {
   importSheetGroup,
   importSheetSelect,
   importSummary,
-  personasGrid,
   popModalHistory,
   pushModalHistory,
   restoreBackupBackdrop,
@@ -58,7 +57,6 @@ let onApplySyncFeedback = () => {};
 let pendingRestorePayload = null;
 
 function openImportModal() {
-  ensureXlsxLoaded().catch(() => {});
   state.pendingWorkbook = null;
   state.pendingImportRecords = [];
   excelFileInput.value = '';
@@ -67,6 +65,7 @@ function openImportModal() {
   importSheetSelect.innerHTML = '';
   btnConfirmImport.disabled = true;
   btnConfirmImport.textContent = 'Importar';
+  ensureXlsxLoaded().catch(() => {});
 
   importBackdrop.classList.remove('hidden');
   importModal.classList.remove('hidden');
@@ -220,7 +219,7 @@ function openClearModal() {
     return;
   }
   const persona = state.personas.find((p) => p.id === state.activePersonaId);
-  clearModalText.textContent = `¿Seguro que deseas vaciar los ${personaItems.length} expedientes de ${persona ? persona.nombre : 'esta lista'}? Podrás volver a cargar un archivo Excel cuando quieras.`;
+  clearModalText.textContent = `¿Vaciar los ${personaItems.length} expedientes de ${persona ? persona.nombre : 'esta lista'}?`;
   clearBackdrop.classList.remove('hidden');
   clearListModal.classList.remove('hidden');
   animateModalOpen(clearListModal);
@@ -394,7 +393,6 @@ export function bindImportBackupEvents({ refreshWorkspace, applySyncFeedback, op
       state.grupos = restored.grupos;
       state.expedientes = restored.expedientes;
       renderPersonasGrid(state.personas, state.expedientes);
-      attachMagneticCards(personasGrid);
       closeRestoreBackupModal();
       showToast('Respaldo restaurado correctamente');
     } catch (err) {

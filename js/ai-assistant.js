@@ -98,14 +98,14 @@ function refreshAiContextOptions() {
   const prevId = aiState.focusedExpedienteId;
   const matched = prevId ? activeItems.find((item) => item.id === prevId) : null;
   aiState.focusedExpedienteId = matched ? matched.id : '';
-  aiContextLabel.textContent = matched ? (matched.expediente || 'Sin número') : 'Todos los expedientes';
+  aiContextLabel.textContent = matched ? (matched.expediente || 'Sin número') : 'Todos';
 
   const allSelected = !aiState.focusedExpedienteId;
   const options = [
-    `<li role="option" data-value="" data-label="Todos los expedientes" aria-selected="${allSelected}" class="ai-context-option">
+    `<li role="option" data-value="" data-label="Todos" aria-selected="${allSelected}" class="ai-context-option">
       <div class="ai-context-option-left">
         <i data-lucide="folders" aria-hidden="true"></i>
-        <span class="ai-context-option-text">Todos los expedientes</span>
+        <span class="ai-context-option-text">Todos</span>
       </div>
       <i data-lucide="check" class="ai-context-option-check${allSelected ? '' : ' hidden'}" aria-hidden="true"></i>
     </li>`,
@@ -314,7 +314,7 @@ function renderAiMessages() {
             <path d="M14 0C14 7.732 7.732 14 0 14C7.732 14 14 20.268 14 28C14 20.268 20.268 14 28 14C20.268 14 14 7.732 14 0Z" fill="url(#gemini-grad-hero)"></path>
             <path d="M14 0C14 7.732 7.732 14 0 14C7.732 14 14 20.268 14 28C14 20.268 20.268 14 28 14C20.268 14 14 7.732 14 0Z" fill="url(#gemini-blue-hero)"></path>
           </svg>
-          <h3>¿En qué te ayudo hoy?</h3>
+          <h3>¿En qué te ayudo?</h3>
         </div>
         <div class="ai-quick-list">
           ${AI_QUICK_PROMPTS.map(

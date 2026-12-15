@@ -227,9 +227,9 @@ function openCreateModal() {
   updateModalSpecialtyBadge(defaultEsp);
   renderGrupoSelectOptions(state.activeGrupo || '');
 
-  modalTitle.textContent = 'Nuevo Expediente';
-  modalSubtitle.textContent = 'Completa los datos del proceso judicial';
-  btnSubmitModal.textContent = 'Guardar expediente';
+  modalTitle.textContent = 'Nuevo expediente';
+  modalSubtitle.textContent = '';
+  btnSubmitModal.textContent = 'Guardar';
   modalDeleteZone.classList.add('hidden');
   updateModalPhoneActions('');
 
@@ -248,9 +248,9 @@ function openEditModal(id) {
   state.manualSpecialtyOverride = false;
   resetDeleteConfirmation();
 
-  modalTitle.textContent = item.expediente || 'Editar Expediente';
-  modalSubtitle.textContent = item.materia || 'Detalles y seguimiento del proceso';
-  btnSubmitModal.textContent = 'Guardar cambios';
+  modalTitle.textContent = item.expediente || 'Expediente';
+  modalSubtitle.textContent = item.materia || '';
+  btnSubmitModal.textContent = 'Guardar';
   modalDeleteZone.classList.remove('hidden');
 
   fieldId.value = item.id;
@@ -277,7 +277,7 @@ function openEditModal(id) {
   const isReadOnly = !state.editorMode;
   setExpedienteModalReadOnly(isReadOnly);
   if (isReadOnly) {
-    modalSubtitle.textContent = 'Solo lectura · Cambia a Editor para modificar';
+    modalSubtitle.textContent = 'Solo lectura';
     modalDeleteZone.classList.add('hidden');
   }
 
