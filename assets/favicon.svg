@@ -1,22 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" shape-rendering="crispEdges">
-  <rect width="64" height="64" fill="#050505"/>
-  <rect x="2" y="2" width="60" height="60" fill="none" stroke="#1A2BFF" stroke-width="4"/>
-  <!-- DedSec Pixel Skull Sticker -->
-  <rect x="20" y="10" width="24" height="4" fill="#F5F5F5"/>
-  <rect x="16" y="14" width="32" height="4" fill="#F5F5F5"/>
-  <rect x="12" y="18" width="40" height="16" fill="#F5F5F5"/>
-  <rect x="16" y="34" width="32" height="6" fill="#F5F5F5"/>
-  <rect x="20" y="40" width="24" height="12" fill="#F5F5F5"/>
-  <!-- Eyes (asymmetric DedSec glitch cut) -->
-  <rect x="18" y="22" width="10" height="8" fill="#050505"/>
-  <rect x="22" y="24" width="4" height="4" fill="#1A2BFF"/>
-  <rect x="36" y="22" width="10" height="8" fill="#050505"/>
-  <rect x="38" y="24" width="4" height="4" fill="#FFE600"/>
-  <!-- Nose -->
-  <rect x="30" y="32" width="4" height="6" fill="#050505"/>
-  <!-- Teeth -->
-  <rect x="22" y="44" width="3" height="8" fill="#050505"/>
-  <rect x="28" y="44" width="3" height="8" fill="#050505"/>
-  <rect x="33" y="44" width="3" height="8" fill="#050505"/>
-  <rect x="39" y="44" width="3" height="8" fill="#050505"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" shape-rendering="crispEdges">
+  <rect width="24" height="24" fill="#000000" />
+  <rect x="20" y="2" width="2" height="2" fill="#1A2BFF" />
+  <rect x="8" y="3" width="8" height="1" fill="#FFFFFF" />
+  <rect x="6" y="4" width="12" height="1" fill="#FFFFFF" />
+  <rect x="5" y="5" width="14" height="1" fill="#FFFFFF" />
+  <rect x="4" y="6" width="16" height="6" fill="#FFFFFF" />
+  <rect x="5" y="12" width="14" height="3" fill="#FFFFFF" />
+  <rect x="7" y="15" width="10" height="4" fill="#FFFFFF" />
+  <rect x="6" y="8" width="4" height="4" fill="#000000" />
+  <rect x="14" y="8" width="4" height="4" fill="#000000" />
+  <rect x="7" y="9" width="2" height="2" fill="#FFFFFF" />
+  <rect x="15" y="9" width="2" height="2" fill="#FFFFFF" />
+  <rect x="11" y="12" width="2" height="2" fill="#000000" />
+  <rect x="10" y="13" width="4" height="1" fill="#000000" />
+  <rect x="8" y="17" width="1" height="3" fill="#000000" />
+  <rect x="10" y="17" width="1" height="3" fill="#000000" />
+  <rect x="13" y="17" width="1" height="3" fill="#000000" />
+  <rect x="15" y="17" width="1" height="3" fill="#000000" />
+  <rect x="9" y="19" width="1" height="1" fill="#FFFFFF" />
+  <rect x="11" y="19" width="2" height="1" fill="#FFFFFF" />
+  <rect x="14" y="19" width="1" height="1" fill="#FFFFFF" />
 </svg>

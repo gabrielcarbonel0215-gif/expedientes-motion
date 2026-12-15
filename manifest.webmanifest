@@ -1,20 +1,20 @@
 {
   "name": "Expedientes Judiciales — Ñiquen Sandoval",
   "short_name": "Expedientes",
-  "description": "Gestión de expedientes judiciales — Ñiquen Sandoval.",
+  "description": "Sistema de gestión de expedientes judiciales — Estudio Jurídico Ñiquen Sandoval",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#050505",
-  "theme_color": "#050505",
-  "lang": "es-PE",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "lang": "es",
   "icons": [
     {
-      "src": "assets/favicon.svg",
+      "src": "./assets/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

@@ -1,62 +1,86 @@
-/* =========================================================
-   WELCOME SCREEN — WATCH DOGS 2 / DEDSEC ASYMMETRIC ZINE
-   ========================================================= */
-.welcome-screen {
+/* ==========================================================================
+   welcome.css — Watch Dogs 2 Main Menu / DedSec Punk Zine
+   Pure #000000 + 4px halftone + monumental ASCII skull + stacked menu bars.
+   ========================================================================== */
+
+#welcomeScreen {
+  position: relative;
   min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  background-color: var(--bg);
-  background-image: var(--halftone-bg);
-  background-size: 6px 6px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background-color: var(--bg-void);
+  background-image: var(--halftone-4px);
+  background-size: 4px 4px;
+  color: var(--text);
+  overflow-x: clip;
+  isolation: isolate;
 }
 
+/* Static high-contrast diagonal cut behind right ASCII artwork */
+.welcome-diag-band {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.welcome-diag-band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: rgba(255, 255, 255, 0.045);
+  clip-path: polygon(54% 0%, 100% 0%, 100% 100%, 36% 100%);
+}
+
+.welcome-diag-band::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: rgba(255, 255, 255, 0.24);
+  clip-path: polygon(54% 0%, 54.22% 0%, 36.22% 100%, 36% 100%);
+}
+
+[data-theme='light'] .welcome-diag-band::before {
+  background-color: rgba(10, 10, 10, 0.06);
+}
+
+[data-theme='light'] .welcome-diag-band::after {
+  background-color: #0A0A0A;
+}
+
+/* Minimal Top Bar */
 .welcome-topbar {
-  width: 100%;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 14px 24px;
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  background: var(--bg-elevated);
-  border-bottom: 2px solid var(--border-strong);
+  gap: 12px;
+  max-width: 1320px;
+  width: 100%;
+  margin: 0 auto;
+  padding: max(16px, env(safe-area-inset-top)) clamp(16px, 4vw, 48px) 8px;
 }
 
-.welcome-brand-inline {
+.welcome-brand-tag {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.welcome-brand-mark {
-  width: 32px;
-  height: 32px;
-  border-radius: 2px;
-  background: #050505;
-  border: 2px solid var(--border-ink);
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-
-.welcome-brand-mark img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.welcome-brand-name {
+  gap: 8px;
+  padding: 5px 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-primary);
-  white-space: nowrap;
+  color: var(--text);
+}
+
+.welcome-brand-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
 }
 
 .welcome-topbar-actions {
@@ -65,297 +89,197 @@
   gap: 8px;
 }
 
-.welcome-edit-pill,
-.btn-welcome-edit {
+.welcome-edit-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 12px;
-  border-radius: 2px;
-  background: var(--surface);
-  border: 2px solid var(--border-strong);
-  color: var(--text-primary);
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
-  transition: background-color 80ms steps(2), color 80ms steps(2), border-color 80ms steps(2);
+  letter-spacing: 0.05em;
+  transition: background-color 80ms linear, color 80ms linear, border-color 80ms linear;
 }
 
-.btn-welcome-edit:hover {
+.welcome-edit-btn:hover,
+.welcome-edit-btn.is-active {
   background: var(--accent);
-  color: #FFFFFF;
   border-color: var(--accent);
+  color: #FFFFFF;
 }
 
-.btn-welcome-edit:active {
-  transform: translate(2px, 2px);
+.welcome-edit-btn svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.2;
 }
 
-.btn-welcome-edit.is-active {
-  background: var(--signal-yellow);
-  color: #050505;
-  border-color: #050505;
-}
-
-/* Asymmetric Zine Split Container */
-.welcome-container {
-  flex: 1;
-  width: 100%;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 36px 24px 32px;
+/* Asymmetric Two-Column Watch Dogs 2 Menu Stage */
+.welcome-stage {
+  position: relative;
+  z-index: 2;
   display: grid;
-  grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.15fr);
-  gap: 36px;
+  grid-template-columns: minmax(320px, 450px) minmax(0, 1fr);
   align-items: center;
+  gap: clamp(24px, 4.5vw, 72px);
+  max-width: 1320px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 12px clamp(16px, 4vw, 48px) 24px;
 }
 
-.welcome-hero-col {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
+.welcome-rail {
+  position: relative;
+  z-index: 2;
   min-width: 0;
 }
 
-.welcome-header {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-  width: 100%;
+/* Inverted Punk-Zine Masthead Block */
+.welcome-masthead {
+  position: relative;
+  padding: 16px 18px 14px;
+  background: var(--bg-void);
+  border: 2px solid var(--border-strong);
+  box-shadow: 6px 6px 0 var(--accent);
+}
+
+[data-theme='light'] .welcome-masthead {
+  background: #FFFFFF;
+  border-color: #0A0A0A;
+}
+
+/* Single micro-sticker detail (#FFE600 corner clip) */
+.welcome-corner-sticker {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 24px;
+  height: 24px;
+  background: var(--sticker-yellow);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  pointer-events: none;
+}
+
+.welcome-kicker {
+  display: inline-block;
+  padding: 3px 8px;
+  background: var(--text);
+  color: var(--bg-void);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .welcome-title {
-  margin: 0;
+  margin: 10px 0 8px;
   font-family: var(--font-display);
-  font-size: clamp(32px, 4vw, 50px);
-  font-weight: 400;
-  text-transform: uppercase;
+  font-size: clamp(32px, 3.6vw, 48px);
+  line-height: 0.94;
   letter-spacing: -0.02em;
-  line-height: 0.96;
-  color: var(--text-primary);
+  text-transform: uppercase;
+  color: var(--text);
+  word-break: break-word;
 }
 
-.welcome-slash-bar {
+.welcome-meta-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  width: 100%;
-  max-width: 300px;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
 }
 
-.welcome-slash-primary {
-  flex: 1;
-  height: 10px;
-  background: var(--accent);
-  clip-path: polygon(0 0, 96% 0, 100% 100%, 4% 100%);
+.welcome-total-count {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
 
-.welcome-slash-accent {
-  width: 44px;
-  height: 10px;
-  background: var(--signal-yellow);
-  clip-path: polygon(16% 0, 100% 0, 84% 100%, 0 100%);
-}
-
-.welcome-skull-stage {
-  margin-top: 6px;
-  padding: 16px;
-  background: var(--bg-elevated);
-  border: 2px solid var(--border-strong);
-  box-shadow: 5px 5px 0 0 var(--accent);
-  transform: rotate(-2deg);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.welcome-skull-svg {
-  width: 168px;
-  height: 168px;
-  display: block;
-}
-
-.welcome-menu-col {
-  min-width: 0;
-  width: 100%;
-}
-
-/* Profile Grid — Brutalist Sharp Inversion */
-.personas-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+/* Stacked Brutalist Vertical Menu (ZERO 2-col SaaS cards) */
+.personas-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 18px;
 }
 
 .persona-card {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px;
-  border-radius: 2px;
-  background: var(--surface);
-  border: 2px solid var(--border-strong);
-  box-shadow: var(--shadow-hard-sm);
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 14px;
+  background: #0D0D10;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 0;
+  color: #F5F5F5;
+  text-align: left;
   cursor: pointer;
-  min-height: 132px;
-  transition: background-color 80ms steps(2), border-color 80ms steps(2),
-    color 80ms steps(2), transform 100ms var(--ease-cut);
+  transition: transform 90ms var(--ease-snappy), background-color 70ms linear, color 70ms linear, border-color 70ms linear;
+  will-change: transform;
 }
 
-.persona-card:hover,
-.persona-card:focus-visible {
+[data-theme='light'] .persona-card {
+  background: #FFFFFF;
+  border: 2px solid #0A0A0A;
+  color: #0A0A0A;
+}
+
+#welcomeScreen:not(.is-editing-personas) .persona-card:not(.persona-card-add):hover,
+#welcomeScreen:not(.is-editing-personas) .persona-card:not(.persona-card-add):focus-visible {
   background: var(--accent);
   border-color: var(--accent);
   color: #FFFFFF;
-  box-shadow: 5px 5px 0 0 var(--signal-yellow);
-  transform: translate(-2px, -2px);
-  outline: none;
+  transform: translate3d(10px, 0, 0);
+  box-shadow: -4px 0 0 var(--sticker-yellow);
 }
 
-.persona-card:hover .persona-name,
-.persona-card:focus-visible .persona-name {
-  color: #FFFFFF;
-}
-
-.persona-card:hover .persona-name::before,
-.persona-card:focus-visible .persona-name::before {
-  content: '// ';
-  color: var(--signal-yellow);
-}
-
-.persona-card:hover .persona-count-pill,
-.persona-card:focus-visible .persona-count-pill {
-  background: #050505;
-  color: #FFE600;
-  border-color: #050505;
-}
-
-.persona-card:active {
-  transform: translate(1px, 1px);
+#welcomeScreen:not(.is-editing-personas) .persona-card:not(.persona-card-add):active {
+  transform: translate3d(14px, 0, 0);
 }
 
 .persona-avatar-wrap {
   position: relative;
-  width: 50px;
-  height: 50px;
-  display: grid;
-  place-items: center;
-}
-
-.persona-avatar {
-  width: 50px;
-  height: 50px;
-  border-radius: 2px;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 400;
-  color: var(--text-primary);
-  background: var(--surface-subtle);
-  border: 2px solid var(--border-strong);
-  background-size: cover;
-  background-position: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: #16161B;
+  flex-shrink: 0;
   overflow: hidden;
 }
 
-.persona-avatar .lucide {
-  width: 22px;
-  height: 22px;
-}
-
-.persona-avatar-photo .avatar-img,
-.persona-avatar .avatar-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.avatar-emoji {
-  font-size: 24px;
-  line-height: 1;
-}
-
-/* Single Edit Pencil & Delete Button (Visible on Edit Mode) */
-.btn-edit-avatar,
-.btn-delete-persona {
-  position: absolute;
-  width: 28px;
-  height: 28px;
-  border-radius: 2px;
-  display: grid;
-  place-items: center;
-  border: 2px solid var(--border-ink);
-  background: var(--surface-solid);
-  color: var(--text-primary);
-  box-shadow: 2px 2px 0 0 var(--hard-shadow);
-  opacity: 0;
-  pointer-events: none;
-  transform: scale(0.85);
-  transition: opacity 90ms steps(2), transform 110ms var(--ease-cut),
-    background-color 80ms steps(2), color 80ms steps(2);
-  z-index: 4;
-}
-
-.btn-edit-avatar {
-  right: -6px;
-  bottom: -6px;
-}
-
-.btn-delete-persona {
-  top: 10px;
-  right: 10px;
-  color: var(--danger);
-  border-color: var(--danger);
-}
-
-.welcome-screen.is-editing-avatars .btn-edit-avatar,
-.welcome-screen.is-editing-avatars .btn-delete-persona,
-.welcome-screen.is-editing-personas .btn-edit-avatar,
-.welcome-screen.is-editing-personas .btn-delete-persona {
-  opacity: 1;
-  pointer-events: auto;
-  transform: scale(1);
-}
-
-.btn-edit-avatar:hover {
-  background: var(--signal-yellow);
-  color: #050505;
-  border-color: #050505;
-}
-
-.btn-delete-persona:hover {
-  background: var(--danger);
-  color: #FFFFFF;
-}
-
-.btn-edit-avatar .lucide,
-.btn-delete-persona .lucide {
-  width: 13px;
-  height: 13px;
+[data-theme='light'] .persona-avatar-wrap {
+  border: 2px solid #0A0A0A;
+  background: #E7E7E0;
 }
 
 .persona-name-col {
-  min-width: 0;
-  width: 100%;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
+  align-items: center;
+  min-width: 0;
 }
 
 .persona-name-row {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  width: 100%;
+  min-width: 0;
 }
 
 .persona-name {
@@ -363,39 +287,116 @@
   font-family: var(--font-mono);
   font-size: 16px;
   font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--text-primary);
-  letter-spacing: 0.01em;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+.persona-name::before {
+  content: '// ';
+  color: var(--text-muted);
+}
+
+#welcomeScreen:not(.is-editing-personas) .persona-card:not(.persona-card-add):hover .persona-name::before,
+#welcomeScreen:not(.is-editing-personas) .persona-card:not(.persona-card-add):focus-visible .persona-name::before {
+  color: #FFFFFF;
 }
 
 .persona-count-pill {
+  padding: 4px 9px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 0px;
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-subtle);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+[data-theme='light'] .persona-count-pill {
+  background: #F4F4F0;
+  border-color: #0A0A0A;
+  color: #0A0A0A;
+}
+
+#welcomeScreen:not(.is-editing-personas) .persona-card:not(.persona-card-add):hover .persona-count-pill,
+#welcomeScreen:not(.is-editing-personas) .persona-card:not(.persona-card-add):focus-visible .persona-count-pill {
+  background: var(--sticker-yellow);
+  border-color: var(--sticker-yellow);
+  color: #000000;
+}
+
+/* Edit Mode Actions (ONLY visible when editing, single pencil) */
+.btn-edit-avatar,
+.btn-delete-persona {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #000000;
+  color: #FFFFFF;
+}
+
+#welcomeScreen.is-editing-personas .persona-avatar-wrap {
+  overflow: visible;
+}
+
+#welcomeScreen.is-editing-personas .btn-edit-avatar {
+  display: inline-flex;
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 20px;
+  height: 20px;
+  background: var(--accent);
+  color: #FFFFFF;
+  z-index: 3;
+}
+
+#welcomeScreen.is-editing-personas .btn-edit-avatar svg {
+  width: 11px;
+  height: 11px;
+}
+
+#welcomeScreen.is-editing-personas .btn-delete-persona {
+  display: inline-flex;
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 24px;
+  height: 24px;
+  background: var(--status-danger);
+  z-index: 3;
+}
+
+#welcomeScreen.is-editing-personas .btn-delete-persona svg {
+  width: 12px;
+  height: 12px;
+}
+
+#welcomeScreen.is-editing-personas .persona-card:not(.persona-card-add) {
+  border-style: dashed;
+  border-color: var(--accent);
+}
+
+/* Add Persona Menu Bar */
+.persona-card-add {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  background: transparent;
+  border: 1px dashed rgba(255, 255, 255, 0.34);
   color: var(--text-secondary);
 }
 
-/* Full-width Add Persona Card */
-.persona-card-add {
-  grid-column: 1 / -1;
-  min-height: 0;
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-start;
-  padding: 13px 16px;
-  gap: 12px;
-  border-style: dashed;
-  border-width: 2px;
-  border-color: var(--border-strong);
-  background: var(--surface);
-  box-shadow: none;
+[data-theme='light'] .persona-card-add {
+  border: 2px dashed #0A0A0A;
+  color: #0A0A0A;
 }
 
 .persona-card-add:hover {
@@ -403,29 +404,27 @@
   border-style: solid;
   border-color: var(--accent);
   color: #FFFFFF;
-  box-shadow: 4px 4px 0 0 var(--signal-yellow);
-}
-
-.persona-card-add:hover .persona-add-title {
-  color: #FFFFFF;
-}
-
-.persona-card-add:hover .persona-add-icon {
-  background: #FFE600;
-  color: #050505;
-  border-color: #050505;
+  transform: translate3d(10px, 0, 0);
 }
 
 .persona-add-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 2px;
-  border: 2px solid var(--accent);
-  display: grid;
-  place-items: center;
-  background: var(--accent);
-  color: #FFFFFF;
-  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+[data-theme='light'] .persona-add-icon {
+  border-color: #0A0A0A;
+  background: #FFFFFF;
+}
+
+.persona-add-icon svg {
+  width: 17px;
+  height: 17px;
 }
 
 .persona-add-title {
@@ -433,99 +432,184 @@
   font-size: 13px;
   font-weight: 700;
   text-transform: uppercase;
-  color: var(--text-primary);
+  letter-spacing: 0.06em;
 }
 
-/* Welcome Footer */
-.welcome-cloud-bar {
-  width: 100%;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 12px 24px 18px;
-  background: var(--bg-elevated);
-  border-top: 2px solid var(--border-strong);
+/* Right Monumental ASCII Art Skull Column */
+.welcome-artwork-col {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 8px 0;
+}
+
+.welcome-ascii-frame {
+  position: relative;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+[data-theme='light'] .welcome-ascii-frame {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.dedsec-ascii-skull {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(11.5px, 1.32vw, 16.5px);
+  line-height: 0.9;
+  letter-spacing: 0.04em;
+  color: #F5F5F5;
+  white-space: pre;
+  user-select: none;
+}
+
+[data-theme='light'] .dedsec-ascii-skull {
+  color: #0A0A0A;
+}
+
+.welcome-ascii-caption {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-}
-
-.welcome-footer-meta {
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-strong);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--text-primary);
-  padding: 4px 10px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface-subtle);
+  color: var(--text-muted);
 }
 
-.cloud-pill {
+.welcome-ascii-badge {
+  padding: 2px 6px;
+  background: var(--text);
+  color: var(--bg-void);
+}
+
+/* Subtle Footer Strip */
+.welcome-footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1320px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 12px clamp(16px, 4vw, 48px) max(16px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.welcome-admin-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
-  border-radius: 2px;
-  background: var(--surface);
-  border: 2px solid var(--border-strong);
-  color: var(--text-primary);
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  transition: background-color 80ms steps(2), color 80ms steps(2), border-color 80ms steps(2);
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
 }
 
-.cloud-pill:hover {
+.welcome-admin-link:hover {
+  background: var(--accent);
   border-color: var(--accent);
   color: #FFFFFF;
-  background: var(--accent);
 }
 
+.welcome-admin-link svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* Tablet / Narrow Desktop */
+@media (max-width: 1040px) {
+  .welcome-stage {
+    grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .dedsec-ascii-skull {
+    font-size: 8.5px;
+  }
+}
+
+/* Android / Mobile (<= 860px) */
 @media (max-width: 860px) {
-  .welcome-topbar {
-    padding: 12px 16px;
+  .welcome-diag-band::before {
+    clip-path: polygon(0% 0%, 100% 0%, 100% 34%, 0% 24%);
   }
-  .welcome-container {
+
+  .welcome-diag-band::after {
+    clip-path: polygon(0% 24%, 100% 34%, 100% 34.4%, 0% 24.4%);
+  }
+
+  .welcome-stage {
     grid-template-columns: 1fr;
-    padding: 20px 16px 24px;
-    gap: 20px;
     align-items: start;
+    padding-top: 8px;
   }
-  .welcome-hero-col {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+
+  .welcome-artwork-col {
+    position: absolute;
+    top: auto;
+    bottom: 24px;
+    right: 12px;
+    padding: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.14;
   }
-  .welcome-header {
-    flex: 1;
-    min-width: 0;
+
+  .welcome-ascii-frame {
+    padding: 0;
+    border: none;
+    background: transparent;
+    box-shadow: none;
   }
+
+  .welcome-ascii-caption {
+    display: none;
+  }
+
+  .dedsec-ascii-skull {
+    font-size: 6.2px;
+    line-height: 0.9;
+  }
+
+  .welcome-masthead {
+    box-shadow: 4px 4px 0 var(--accent);
+  }
+
   .welcome-title {
-    font-size: 28px;
+    font-size: 32px;
   }
-  .welcome-skull-stage {
-    margin-top: 0;
-    padding: 8px;
-    flex-shrink: 0;
-    box-shadow: 3px 3px 0 0 var(--accent);
-  }
-  .welcome-skull-svg {
-    width: 68px;
-    height: 68px;
-  }
-  .personas-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
+
   .persona-card {
-    min-height: 124px;
-    padding: 13px;
-    gap: 12px;
+    min-height: 54px;
+    padding: 8px 12px;
   }
-  .welcome-cloud-bar {
-    padding: 12px 16px calc(16px + var(--safe-bottom));
+
+  #welcomeScreen:not(.is-editing-personas) .persona-card:not(.persona-card-add):hover,
+  #welcomeScreen:not(.is-editing-personas) .persona-card:not(.persona-card-add):focus-visible {
+    transform: translate3d(6px, 0, 0);
   }
 }

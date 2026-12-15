@@ -1,247 +1,250 @@
-/* =========================================================
-   MOTION ENGINE CSS — DEDSEC STOP-MOTION & SHARP CUTS
-   GPU-Only (transform, opacity) · Zero blurred shadows
-   ========================================================= */
+/* ==========================================================================
+   motion.css — Watch Dogs 2 Stop-Motion, Boot Cut, Tape-Strips & Crisp States
+   100% GPU composited (transform + opacity only), zero blurred shadows.
+   ========================================================================== */
 
-/* Ultrafast DedSec Boot & Cut Curtain */
-.dedsec-boot-overlay {
+/* 1. DedSec Boot / Cut Transition Overlay */
+#dedsecBootOverlay {
   position: fixed;
   inset: 0;
-  z-index: 999;
-  background-color: #050505;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px);
-  background-size: 6px 6px;
+  z-index: 9999;
   display: grid;
   place-items: center;
+  background-color: #000000;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+  background-size: 4px 4px;
+  color: #FFFFFF;
   overflow: hidden;
+  transform-origin: right center;
   pointer-events: auto;
   will-change: transform, opacity;
 }
 
-/* Static diagonal electric-blue zine slash (never animated) */
+[data-theme='light'] #dedsecBootOverlay {
+  background-color: #050505;
+  color: #FFFFFF;
+}
+
+/* Faint monumental ASCII wallpaper behind boot box */
+.boot-ascii-bg {
+  position: absolute;
+  inset: -4% 0;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: clamp(9px, 1.35vw, 15px);
+  line-height: 0.92;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.09);
+  white-space: pre;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Static high-contrast diagonal slash (never animated frame-by-frame) */
 .boot-slash-stripe {
   position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 34vw;
-  min-width: 140px;
-  background: #1A2BFF;
-  clip-path: polygon(34% 0, 100% 0, 100% 100%, 0 100%);
+  inset: 0;
+  background: #FFFFFF;
+  opacity: 0.14;
+  clip-path: polygon(18% 0%, 34% 0%, 10% 100%, -4% 100%);
   pointer-events: none;
 }
 
 .boot-core {
   position: relative;
   z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: grid;
+  justify-items: center;
   gap: 14px;
-  padding: 22px 28px;
-  background: #050505;
-  border: 2px solid #F5F5F5;
-  box-shadow: 6px 6px 0 0 #1A2BFF;
+  min-width: 264px;
+  padding: 20px 24px;
+  background: #000000;
+  border: 2px solid #FFFFFF;
+  box-shadow: 6px 6px 0 #1A2BFF;
 }
 
-.boot-skull-svg {
-  width: 64px;
-  height: 64px;
-  display: block;
+.boot-corner-tag {
+  position: absolute;
+  top: -10px;
+  left: 12px;
+  padding: 2px 8px;
+  background: #FFE600;
+  color: #000000;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* 5-frame stop-motion pixel-art skull stage (exact crispEdges) */
+.boot-sprite-stage {
+  position: relative;
+  width: 72px;
+  height: 72px;
+}
+
+.boot-sprite-frame {
+  position: absolute;
+  inset: 0;
+  width: 72px;
+  height: 72px;
+  opacity: 0;
+}
+
+.boot-sprite-frame[data-frame='0'] {
+  animation: bootFrame0 360ms steps(1, end) infinite;
+}
+
+.boot-sprite-frame[data-frame='1'] {
+  animation: bootFrame1 360ms steps(1, end) infinite;
+}
+
+.boot-sprite-frame[data-frame='2'] {
+  animation: bootFrame2 360ms steps(1, end) infinite;
+}
+
+.boot-sprite-frame[data-frame='3'] {
+  animation: bootFrame3 360ms steps(1, end) infinite;
+}
+
+.boot-sprite-frame[data-frame='4'] {
+  animation: bootFrame4 360ms steps(1, end) infinite;
+}
+
+@keyframes bootFrame0 {
+  0%, 19.9% { opacity: 1; transform: translate3d(0, 0, 0); }
+  20%, 100% { opacity: 0; }
+}
+
+@keyframes bootFrame1 {
+  0%, 19.9% { opacity: 0; }
+  20%, 39.9% { opacity: 1; transform: translate3d(-2px, 0, 0); }
+  40%, 100% { opacity: 0; }
+}
+
+@keyframes bootFrame2 {
+  0%, 39.9% { opacity: 0; }
+  40%, 59.9% { opacity: 1; transform: translate3d(2px, -1px, 0); }
+  60%, 100% { opacity: 0; }
+}
+
+@keyframes bootFrame3 {
+  0%, 59.9% { opacity: 0; }
+  60%, 79.9% { opacity: 1; transform: translate3d(-1px, 1px, 0); }
+  80%, 100% { opacity: 0; }
+}
+
+@keyframes bootFrame4 {
+  0%, 79.9% { opacity: 0; }
+  80%, 100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 .boot-label {
   font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #F5F5F5;
-}
-
-.boot-bar-track {
-  width: 196px;
-  height: 10px;
-  padding: 2px;
-  background: #050505;
-  border: 2px solid #F5F5F5;
-}
-
-.boot-bar-fill {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: #FFE600;
-  transform-origin: left center;
-  transform: scaleX(0);
-}
-
-.boot-bar-fill.is-running {
-  animation: bootStepsFill 220ms steps(6, end) forwards;
-}
-
-@keyframes bootStepsFill {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-/* Subtle stepped micro-glitch on Hero Skull (transform only) */
-@keyframes dedsecSkullStep {
-  0%, 92%, 100% {
-    transform: translate3d(0, 0, 0);
-  }
-  94% {
-    transform: translate3d(2px, -1px, 0);
-  }
-  96% {
-    transform: translate3d(-2px, 1px, 0);
-  }
-  98% {
-    transform: translate3d(1px, 0, 0);
-  }
-}
-
-.welcome-skull-svg {
-  animation: dedsecSkullStep 3.8s steps(1, end) infinite;
-  will-change: transform;
-}
-
-/* Brutalist Theme Toggle */
-.btn-theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 7px 12px;
-  border-radius: 2px;
-  border: 2px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--text-primary);
-  font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
-  transition: background-color 80ms steps(2), color 80ms steps(2), border-color 80ms steps(2);
-}
-
-.btn-theme-toggle:hover {
-  background: var(--accent);
-  border-color: var(--accent);
   color: #FFFFFF;
 }
 
-.btn-theme-toggle:hover .lucide {
-  color: #FFE600;
+/* 8 Stepped Rectangular Progress Blocks */
+.boot-blocks {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 5px;
+  width: 216px;
 }
 
-.btn-theme-toggle:active {
-  transform: translate(2px, 2px);
+.boot-block {
+  height: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: #141418;
+  transition: background-color 40ms steps(1), border-color 40ms steps(1);
 }
 
-.btn-theme-toggle .lucide {
-  color: var(--text-primary);
+.boot-block.is-on {
+  background: #FFFFFF;
+  border-color: #FFFFFF;
 }
 
-.btn-theme-icon-only {
-  width: 36px;
-  height: 36px;
-  padding: 0;
+.boot-block.is-accent {
+  background: #1A2BFF;
+  border-color: #1A2BFF;
 }
 
-/* Instant Copy Highlight & Signal Yellow Pill */
-.copyable-field {
-  position: relative;
-  cursor: copy;
-  border-radius: 2px;
-  padding: 1px 4px;
-  margin: -1px -4px;
-  transition: background-color 70ms steps(2), color 70ms steps(2);
+/* 2. Monumental Welcome ASCII Skull Stop-Motion Micro-Tick */
+@keyframes dedsecAsciiTick {
+  0%, 89% {
+    transform: translate3d(0, 0, 0);
+  }
+  90%, 93% {
+    transform: translate3d(2px, -1px, 0);
+  }
+  94%, 97% {
+    transform: translate3d(-2px, 0, 0);
+  }
+  98%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
 }
 
-.copyable-field:hover {
-  background: var(--surface-hover);
+.dedsec-ascii-skull {
+  animation: dedsecAsciiTick 5.4s steps(1, end) infinite;
+  will-change: transform;
 }
 
-.copyable-field.is-copied {
-  background: var(--copy-bg) !important;
-  color: var(--copy-text) !important;
-  outline: 1px solid var(--copy-border);
-}
-
+/* 3. Copy Burst Pill (Zero Blur) */
 .copy-burst-pill {
   position: fixed;
-  z-index: 990;
-  pointer-events: none;
+  z-index: 9500;
   padding: 4px 10px;
-  border-radius: 2px;
-  background: var(--signal-yellow);
-  color: #050505;
-  border: 2px solid #050505;
-  box-shadow: 3px 3px 0 0 #050505;
+  background: var(--sticker-yellow);
+  color: #000000;
+  border: 2px solid #000000;
+  box-shadow: 3px 3px 0 #1A2BFF;
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  transform: translate(-50%, -100%);
-  animation: copyBurstFloat 520ms steps(5, end) forwards;
+  pointer-events: none;
+  white-space: nowrap;
 }
 
-@keyframes copyBurstFloat {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -35%);
-  }
-  20% {
-    opacity: 1;
-    transform: translate(-50%, -110%);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -175%);
-  }
+/* Copyable cell crisp indicator */
+.copyable-field {
+  cursor: copy;
+  transition: color 90ms linear, background-color 90ms linear;
 }
 
-/* Snappy Sliding Rectangular Block Indicator */
-.has-sliding-indicator {
-  position: relative;
+.copyable-field:hover {
+  color: var(--accent);
 }
 
+.copyable-field.is-copied {
+  background: var(--amber-soft);
+  color: var(--sticker-yellow);
+}
+
+[data-theme='light'] .copyable-field.is-copied {
+  color: #000000;
+}
+
+/* 4. Sidebar / Toggle Sliding Accent Underline (never overflows top) */
 .sliding-indicator {
   position: absolute;
-  top: 2px;
+  bottom: 0;
   left: 0;
-  height: calc(100% - 4px);
-  border-radius: 0px;
-  background: var(--accent);
-  border: 1px solid var(--accent);
+  width: 0;
+  height: 2px;
+  background: var(--sticker-yellow);
   pointer-events: none;
-  z-index: 0;
-  transition: transform 140ms var(--ease-cut), width 140ms var(--ease-cut), opacity 90ms steps(2);
-}
-
-.has-sliding-indicator > button,
-.has-sliding-indicator > .segment-btn,
-.has-sliding-indicator > .mode-btn,
-.has-sliding-indicator > .actuaciones-tab-btn,
-.has-sliding-indicator > .avatar-tab-btn {
-  position: relative;
-  z-index: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .welcome-skull-svg,
-  .boot-bar-fill.is-running {
-    animation: none !important;
-  }
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-  }
+  opacity: 0;
+  transition: transform 140ms var(--ease-out-expo), width 140ms var(--ease-out-expo), opacity 100ms linear;
+  will-change: transform, opacity;
 }
