@@ -1,255 +1,51 @@
 /* =========================================================
-   MOTION GRAPHICS LAYER — 60FPS GPU CHOREOGRAPHY
+   MOTION LAYER — SUBTLE FUNCTIONAL MICRO-INTERACTIONS (60FPS)
    ========================================================= */
 
-/* 1. Hairline Scroll Progress Meter */
-.scroll-progress-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  z-index: 995;
-  background: linear-gradient(90deg, var(--accent), var(--accent-bright));
-  transform-origin: left center;
-  transform: translate3d(0, 0, 0) scaleX(0);
-  pointer-events: none;
-  will-change: transform;
-}
-
-/* 2. Restrained Architectural Canvas Stage (Desktop High-Perf Only) */
-#welcomeMotionCanvas {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.85;
-}
-
-@media (min-width: 861px) and (hover: hover) and (pointer: fine) {
-  .welcome-brand-logo-wrap {
-    will-change: transform;
-  }
-}
-
-/* 3. Shared-Element Morph & Crest Helpers (GPU Only: transform & opacity) */
-.shared-morph-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 950;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.shared-morph-veil {
-  position: fixed;
-  inset: 0;
-  background: var(--bg);
-  pointer-events: none;
-}
-
-.shared-morph-avatar {
-  position: fixed;
-  z-index: 955;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  pointer-events: none;
-  background-size: cover;
-  background-position: center;
-  border: 1.5px solid var(--border-gold);
-  box-shadow: 0 8px 20px rgba(11, 23, 42, 0.20);
-}
-
-.shared-morph-avatar .avatar-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.shared-morph-avatar .lucide {
-  width: 48%;
-  height: 48%;
-}
-
-.welcome-tonal-veil,
-.workspace-tonal-veil {
-  display: none;
-}
-
-.brand-crest-ring-svg {
-  position: absolute;
-  inset: -14px;
-  width: calc(100% + 28px);
-  height: calc(100% + 28px);
-  pointer-events: none;
-  transform: rotate(-90deg);
-}
-
-.brand-crest-ring-path {
-  fill: none;
-  stroke: url(#goldRingGrad);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-dasharray: none;
-  stroke-dashoffset: 0;
-  opacity: 0.72;
-}
-
-.touch-ripple-ring {
-  position: fixed;
-  width: 44px;
-  height: 44px;
-  margin-left: -22px;
-  margin-top: -22px;
-  border-radius: 50%;
-  border: 1.5px solid var(--accent);
-  background: var(--accent-soft);
-  pointer-events: none;
-  z-index: 960;
-}
-
-/* 4. Masked Kinetic Typography */
-.k-word-mask {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: bottom;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
-}
-
-.k-word-inner {
-  display: inline-block;
-}
-
-/* 5. Liquid Sweep Hover on Primary / Editorial Pill Buttons */
-.btn-kinetic {
-  position: relative;
-  overflow: hidden;
-}
-
-.btn-kinetic::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: rgba(212, 175, 106, 0.16);
-  transform: translate3d(0, 104%, 0);
-  transition: transform 0.36s var(--ease-expo);
-  z-index: 0;
-  pointer-events: none;
-}
-
-.btn-primary.btn-kinetic::before {
-  background: var(--cta-hover-bg);
-}
-
-.btn-kinetic:hover:not(:disabled)::before {
-  transform: translate3d(0, 0%, 0);
-}
-
-/* 6. Magnetic 3D Tilt & Specular Cursor Spotlight (GPU translate3d Only) */
-[data-magnetic="card"],
-[data-magnetic="kpi"] {
-  position: relative;
-  overflow: hidden;
-}
-
-.card-spotlight {
-  position: absolute;
-  top: -130px;
-  left: -130px;
-  width: 260px;
-  height: 260px;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0;
-  transform: translate3d(0, 0, 0);
-  transition: opacity 0.24s ease;
-  background: radial-gradient(circle, rgba(212, 175, 106, 0.14) 0%, transparent 70%);
-}
-
-[data-theme="light"] .card-spotlight {
-  background: radial-gradient(circle, rgba(154, 114, 40, 0.11) 0%, transparent 70%);
-}
-
-.persona-card:hover .card-spotlight,
-.kpi-card:hover .card-spotlight {
-  opacity: 1;
-}
-
-/* 7. Architectural Halo Ring on Avatar Wrap (No mask-composite, Viewport-Gated) */
-.avatar-orbit {
-  position: absolute;
-  inset: -5px;
-  border-radius: 50%;
-  pointer-events: none;
-  border: 1.5px solid rgba(212, 175, 106, 0.22);
-  border-top-color: var(--accent);
-  opacity: 0.38;
-  transition: opacity 0.25s ease;
-  animation: orbitRotate 14s linear infinite;
-  animation-play-state: paused;
-}
-
-.welcome-screen.is-in-view .avatar-orbit {
-  animation-play-state: running;
-}
-
-.persona-card:hover .avatar-orbit {
-  opacity: 0.92;
-}
-
-@keyframes orbitRotate {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* 8. Editorial Theme Toggle Pill */
+/* Clean Theme Toggle */
 .btn-theme-toggle {
-  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 7px 14px;
-  border-radius: 999px;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 10px;
   border: 1px solid var(--border-subtle);
-  background: var(--surface-subtle);
+  background: var(--surface);
   color: var(--text-primary);
   font-family: var(--font-heading);
-  font-size: 12px;
-  font-weight: 600;
-  box-shadow: var(--specular-top);
-  transition: transform 0.22s var(--ease-spring), border-color 0.22s ease, background-color 0.22s ease;
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: transform 0.16s var(--ease-spring), border-color 0.16s ease, background-color 0.16s ease;
 }
 
 .btn-theme-toggle:hover {
-  border-color: var(--border-gold);
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+.btn-theme-toggle:active {
+  transform: scale(0.97);
 }
 
 .btn-theme-toggle .lucide {
-  color: var(--accent);
+  color: var(--text-secondary);
 }
 
 .btn-theme-icon-only {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   padding: 0;
 }
 
-/* 9. Click-to-Copy Borderless Hover & Ice-Sky Spring Burst */
+/* Click-to-Copy Borderless Hover & Feedback Pill */
 .copyable-field {
   position: relative;
   cursor: copy;
   border-radius: 6px;
   padding: 1px 5px;
   margin: -1px -5px;
-  transition: background-color 0.18s ease, color 0.18s ease;
+  transition: background-color 0.16s ease, color 0.16s ease;
 }
 
 .copyable-field:hover {
@@ -259,60 +55,57 @@
 .copyable-field.is-copied {
   background: var(--copy-bg) !important;
   color: var(--copy-text) !important;
-  box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.38);
+  box-shadow: 0 0 0 1px var(--copy-border);
 }
 
 .copy-burst-pill {
   position: fixed;
   z-index: 990;
   pointer-events: none;
-  padding: 5px 12px;
+  padding: 4px 10px;
   border-radius: 999px;
-  background: #0B0D12;
-  color: #7DD3FC;
-  border: 1px solid rgba(125, 211, 252, 0.45);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  background: var(--text-primary);
+  color: var(--bg-elevated);
+  box-shadow: var(--shadow-md);
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
-  transform: translate3d(-50%, -100%, 0);
-  animation: copyBurstFloat 0.65s var(--ease-expo) forwards;
+  transform: translate(-50%, -100%);
+  animation: copyBurstFloat 0.6s var(--ease-out) forwards;
 }
 
 @keyframes copyBurstFloat {
   0% {
     opacity: 0;
-    transform: translate3d(-50%, -30%, 0) scale(0.76);
+    transform: translate(-50%, -40%) scale(0.92);
   }
-  28% {
+  25% {
     opacity: 1;
-    transform: translate3d(-50%, -115%, 0) scale(1.03);
+    transform: translate(-50%, -115%) scale(1);
   }
   100% {
     opacity: 0;
-    transform: translate3d(-50%, -190%, 0) scale(0.92);
+    transform: translate(-50%, -175%) scale(0.96);
   }
 }
 
-/* 10. Sliding Active Indicator (GPU translate3d + scaleX Only, Zero width/layout) */
+/* Clean Sliding Pill Indicator */
 .has-sliding-indicator {
   position: relative;
 }
 
 .sliding-indicator {
   position: absolute;
+  top: 3px;
   left: 0;
-  bottom: 3px;
-  width: 100%;
-  height: 2px;
-  border-radius: 999px;
-  background: var(--accent);
-  transform-origin: left center;
-  transform: translate3d(0, 0, 0) scaleX(0);
-  opacity: 0;
+  height: calc(100% - 6px);
+  border-radius: 7px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
   pointer-events: none;
-  z-index: 2;
-  transition: transform 0.3s var(--ease-expo), opacity 0.18s ease;
+  z-index: 0;
+  transition: transform 0.22s var(--ease-spring), width 0.22s var(--ease-spring), opacity 0.16s ease;
 }
 
 .has-sliding-indicator > button,
@@ -322,69 +115,9 @@
 .has-sliding-indicator > .avatar-tab-btn {
   position: relative;
   z-index: 1;
-  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.has-sliding-indicator > .active,
-.has-sliding-indicator > .is-active {
-  background: var(--surface-solid);
-  box-shadow: inset 0 0 0 1px var(--border-strong);
-}
-
-/* 11. Adaptive Performance Mode (Mobile, Touch & Low-End Devices) */
-@media (hover: none), (pointer: coarse) {
-  .card-spotlight {
-    display: none !important;
-  }
-}
-
-@media (max-width: 860px) {
-  .avatar-orbit {
-    animation: none !important;
-    opacity: 0.28;
-  }
-}
-
-body.perf-lite .scroll-progress-bar,
-body.perf-lite #welcomeMotionCanvas,
-body.perf-lite .card-spotlight,
-body.perf-lite .brand-architectural-rings {
-  display: none !important;
-}
-
-body.perf-lite .welcome-brand-logo-wrap {
-  will-change: auto !important;
-}
-
-body.perf-lite .avatar-orbit {
-  animation: none !important;
-  opacity: 0.28;
-}
-
-body.perf-lite .persona-card:active,
-body.perf-lite .btn-primary:active,
-body.perf-lite .btn-secondary:active,
-body.perf-lite .android-nav-btn:active,
-body.perf-lite .android-quick-tile:active,
-body.perf-lite .android-quick-persona-chip:active,
-body.perf-lite .mobile-card .actuacion-chip:active,
-body.perf-lite .sidebar-item:active,
-body.perf-lite .btn-row-edit:active {
-  transform: scale(0.97);
-}
-
-/* 12. Reduced Motion Safeguard */
 @media (prefers-reduced-motion: reduce) {
-  #welcomeMotionCanvas,
-  .scroll-progress-bar,
-  .shared-morph-layer,
-  .welcome-tonal-veil,
-  .workspace-tonal-veil {
-    display: none !important;
-  }
-  .avatar-orbit {
-    animation: none !important;
-  }
   *,
   *::before,
   *::after {

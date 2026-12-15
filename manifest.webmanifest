@@ -1,13 +1,13 @@
 {
   "name": "Expedientes Judiciales — Ñiquen Sandoval",
   "short_name": "Expedientes",
-  "description": "Sistema editorial y gestión cinética de expedientes judiciales — Estudio Jurídico Ñiquen Sandoval.",
+  "description": "Gestión de expedientes judiciales — Ñiquen Sandoval.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#FAF8F5",
-  "theme_color": "#0B172A",
+  "background_color": "#F5F5F7",
+  "theme_color": "#F5F5F7",
   "lang": "es-PE",
   "icons": [
     {
