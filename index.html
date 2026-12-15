@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="light">
+<html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" id="metaThemeColor" content="#F5F5F7" />
+  <meta name="theme-color" id="metaThemeColor" content="#050505" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Expedientes Judiciales — Ñiquen Sandoval</title>
   <meta name="description" content="Gestión de expedientes judiciales — Ñiquen Sandoval." />
   <link rel="manifest" href="manifest.webmanifest" />
@@ -14,8 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/motion.css" />
@@ -26,7 +25,36 @@
 </head>
 <body>
   <!-- =========================================================
-       WELCOME SCREEN
+       DEDSEC BOOT / CUT CURTAIN (non-blocking 380ms stop-motion)
+       ========================================================= -->
+  <div class="dedsec-boot-overlay hidden" id="dedsecBootOverlay" aria-hidden="true">
+    <div class="boot-slash-stripe" aria-hidden="true"></div>
+    <div class="boot-core">
+      <svg class="boot-skull-svg" id="bootSkullSvg" viewBox="0 0 64 64" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="18" y="8" width="28" height="4" fill="#F5F5F5"/>
+        <rect x="14" y="12" width="36" height="4" fill="#F5F5F5"/>
+        <rect x="10" y="16" width="44" height="18" fill="#F5F5F5"/>
+        <rect x="14" y="34" width="36" height="6" fill="#F5F5F5"/>
+        <rect x="18" y="40" width="28" height="14" fill="#F5F5F5"/>
+        <rect x="16" y="20" width="12" height="9" fill="#050505"/>
+        <rect x="20" y="22" width="4" height="5" fill="#1A2BFF"/>
+        <rect x="36" y="20" width="12" height="9" fill="#050505"/>
+        <rect x="40" y="22" width="4" height="5" fill="#FFE600"/>
+        <rect x="30" y="31" width="4" height="7" fill="#050505"/>
+        <rect x="22" y="44" width="3" height="10" fill="#050505"/>
+        <rect x="28" y="44" width="3" height="10" fill="#050505"/>
+        <rect x="33" y="44" width="3" height="10" fill="#050505"/>
+        <rect x="39" y="44" width="3" height="10" fill="#050505"/>
+      </svg>
+      <div class="boot-label" id="bootLabel">// EXPEDIENTES</div>
+      <div class="boot-bar-track">
+        <span class="boot-bar-fill" id="bootBarFill"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       WELCOME SCREEN — ASYMMETRIC DEDSEC ZINE
        ========================================================= -->
   <section class="welcome-screen" id="welcomeScreen" aria-label="Selector de perfiles">
     <header class="welcome-topbar">
@@ -37,7 +65,7 @@
             alt=""
           />
         </span>
-        <span class="welcome-brand-name">Ñiquen Sandoval</span>
+        <span class="welcome-brand-name">// Ñiquen Sandoval</span>
       </div>
       <div class="welcome-topbar-actions">
         <button
@@ -45,10 +73,10 @@
           class="btn-theme-toggle"
           id="btnToggleThemeWelcome"
           data-action="toggle-theme"
-          title="Cambiar apariencia"
+          title="Cambiar tema"
         >
-          <span class="icon-host" data-theme-toggle-icon aria-hidden="true"><i data-lucide="moon"></i></span>
-          <span data-theme-toggle-label>Oscuro</span>
+          <span class="icon-host" data-theme-toggle-icon aria-hidden="true"><i data-lucide="sun"></i></span>
+          <span data-theme-toggle-label>Claro</span>
         </button>
         <button
           type="button"
@@ -64,14 +92,53 @@
     </header>
 
     <main class="welcome-container">
-      <div class="welcome-header">
-        <h1 class="welcome-title">¿Quién gestiona hoy?</h1>
+      <div class="welcome-hero-col">
+        <div class="welcome-header">
+          <h1 class="welcome-title">¿Quién gestiona hoy?</h1>
+          <div class="welcome-slash-bar" aria-hidden="true">
+            <span class="welcome-slash-primary"></span>
+            <span class="welcome-slash-accent"></span>
+          </div>
+          <span class="welcome-footer-meta" id="welcomeTotalCount">0 expedientes activos</span>
+        </div>
+        <div class="welcome-skull-stage" aria-hidden="true">
+          <svg class="welcome-skull-svg" id="welcomeSkullArt" viewBox="0 0 120 120" shape-rendering="crispEdges">
+            <!-- Outer Sticker Cut -->
+            <polygon points="36,8 84,8 100,24 104,64 88,80 84,108 36,108 32,80 16,64 20,24" fill="#F5F5F5" stroke="#050505" stroke-width="4"/>
+            <!-- Halftone Crown Blocks -->
+            <rect x="40" y="14" width="6" height="6" fill="#050505"/>
+            <rect x="52" y="14" width="6" height="6" fill="#050505"/>
+            <rect x="64" y="14" width="6" height="6" fill="#050505"/>
+            <rect x="76" y="14" width="6" height="6" fill="#050505"/>
+            <rect x="28" y="24" width="6" height="6" fill="#1A2BFF"/>
+            <rect x="86" y="24" width="6" height="6" fill="#FFE600"/>
+            <!-- Eye Sockets (Asymmetric DedSec glitch) -->
+            <rect x="28" y="38" width="24" height="20" fill="#050505"/>
+            <rect x="34" y="44" width="12" height="8" fill="#1A2BFF"/>
+            <rect x="40" y="42" width="4" height="4" fill="#F5F5F5"/>
+            <rect x="68" y="40" width="24" height="18" fill="#050505"/>
+            <rect x="74" y="46" width="12" height="8" fill="#FFE600"/>
+            <rect x="76" y="44" width="4" height="4" fill="#050505"/>
+            <!-- Nose Cut -->
+            <polygon points="60,58 54,74 66,74" fill="#050505"/>
+            <!-- Cheek Cuts -->
+            <rect x="22" y="64" width="12" height="4" fill="#1A2BFF"/>
+            <rect x="86" y="64" width="12" height="4" fill="#FF1E6E"/>
+            <!-- Jaw & Teeth -->
+            <rect x="36" y="82" width="48" height="4" fill="#050505"/>
+            <rect x="42" y="86" width="6" height="18" fill="#050505"/>
+            <rect x="53" y="86" width="6" height="18" fill="#050505"/>
+            <rect x="64" y="86" width="6" height="18" fill="#050505"/>
+            <rect x="75" y="86" width="6" height="18" fill="#050505"/>
+          </svg>
+        </div>
       </div>
-      <section class="personas-grid" id="personasGrid" aria-label="Perfiles"></section>
+      <div class="welcome-menu-col">
+        <section class="personas-grid" id="personasGrid" aria-label="Perfiles"></section>
+      </div>
     </main>
 
-    <footer class="welcome-cloud-bar">
-      <span class="welcome-footer-meta" id="welcomeTotalCount"></span>
+    <footer class="welcome-cloud-bar" style="justify-content: flex-end;">
       <button
         type="button"
         class="cloud-pill cloud-pill-action cloud-pill-admin"
@@ -129,7 +196,7 @@
               </span>
             </button>
             <button type="button" class="brand-title-btn" id="btnBrandTitleBack" title="Volver al inicio">
-              <h1 class="brand-title">Expedientes</h1>
+              <h1 class="brand-title"><span class="brand-slash" aria-hidden="true">//</span>Expedientes</h1>
             </button>
             <span class="topbar-compact-title" id="topbarCompactTitle" aria-hidden="true"></span>
             <div class="sync-status is-synced hidden" id="syncStatus" aria-hidden="true">
@@ -152,6 +219,7 @@
               title="Cambiar de usuario"
             >
               <span class="owner-av" id="activePersonaAvatar">G</span>
+              <span class="owner-slash" aria-hidden="true">//</span>
               <span class="owner-name" id="activePersonaName">Gabriel</span>
               <i data-lucide="chevron-down" class="account-switcher-chevron" aria-hidden="true"></i>
             </button>
@@ -173,7 +241,7 @@
             title="Cambiar tema"
             aria-label="Cambiar tema"
           >
-            <span class="icon-host" data-theme-toggle-icon aria-hidden="true"><i data-lucide="moon"></i></span>
+            <span class="icon-host" data-theme-toggle-icon aria-hidden="true"><i data-lucide="sun"></i></span>
           </button>
 
           <button
@@ -315,7 +383,22 @@
           <div class="mobile-cards" id="mobileCards"></div>
           <div class="empty-state hidden" id="emptyState">
             <div class="empty-icon" aria-hidden="true">
-              <i data-lucide="folder-open" aria-hidden="true"></i>
+              <svg class="empty-skull-svg" id="emptySkullSvg" viewBox="0 0 64 64" shape-rendering="crispEdges">
+                <rect x="18" y="8" width="28" height="4" fill="#F5F5F5"/>
+                <rect x="14" y="12" width="36" height="4" fill="#F5F5F5"/>
+                <rect x="10" y="16" width="44" height="18" fill="#F5F5F5"/>
+                <rect x="14" y="34" width="36" height="6" fill="#F5F5F5"/>
+                <rect x="18" y="40" width="28" height="14" fill="#F5F5F5"/>
+                <rect x="16" y="20" width="12" height="9" fill="#050505"/>
+                <rect x="20" y="22" width="4" height="5" fill="#1A2BFF"/>
+                <rect x="36" y="20" width="12" height="9" fill="#050505"/>
+                <rect x="40" y="22" width="4" height="5" fill="#FFE600"/>
+                <rect x="30" y="31" width="4" height="7" fill="#050505"/>
+                <rect x="22" y="44" width="3" height="10" fill="#050505"/>
+                <rect x="28" y="44" width="3" height="10" fill="#050505"/>
+                <rect x="33" y="44" width="3" height="10" fill="#050505"/>
+                <rect x="39" y="44" width="3" height="10" fill="#050505"/>
+              </svg>
             </div>
             <h3 id="emptyStateTitle">Sin expedientes</h3>
             <p id="emptyStateText">Importa un Excel o agrega un expediente.</p>
@@ -476,10 +559,10 @@
           </div>
         </button>
         <button type="button" class="android-quick-tile" id="btnAndroidQuickTheme">
-          <i data-lucide="moon" aria-hidden="true"></i>
+          <i data-lucide="sun" aria-hidden="true"></i>
           <div class="android-quick-tile-copy">
             <strong>Tema</strong>
-            <span id="androidQuickThemeText">Claro</span>
+            <span id="androidQuickThemeText">Oscuro</span>
           </div>
         </button>
         <button type="button" class="android-quick-tile" id="btnAndroidQuickAi">

@@ -25,6 +25,7 @@ import {
   animateModalOpen,
   animatePopoverOpen,
   initMotionEngine,
+  playInitialBootOverlay,
   playWelcomeEntrance,
   playWorkspaceEntrance,
   refreshIcons,
@@ -369,7 +370,7 @@ function enterWorkspace(personaId, { skipHistory = false, replaceHistory = false
   if (skipHistory) {
     swap();
   } else {
-    runViewTransition(swap, { direction: 'forward' });
+    runViewTransition(swap, { direction: 'forward', label: `// ${persona.nombre.toUpperCase()}` });
   }
 
   if (!skipHistory) {
@@ -402,7 +403,7 @@ function returnToWelcome({ skipHistory = false, replaceHistory = false } = {}) {
   if (skipHistory) {
     swapBack();
   } else {
-    runViewTransition(swapBack, { direction: 'back' });
+    runViewTransition(swapBack, { direction: 'back', label: '// INICIO' });
   }
 
   if (!skipHistory) {
@@ -1132,6 +1133,7 @@ function bindEvents() {
 
 // Init
 initMotionEngine();
+playInitialBootOverlay();
 applyAdminSettings();
 subscribeSyncStatus(updateSyncUi);
 bindEvents();
