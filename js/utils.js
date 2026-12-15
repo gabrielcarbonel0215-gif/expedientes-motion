@@ -357,44 +357,34 @@ export function parseExcelDate(value) {
   return str;
 }
 
-const XLSX_CDN_URL = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
-let xlsxLoadPromise = null;
+let xlsxLoaderPromise = null;
 
 export function ensureXlsxLoaded() {
-  if (typeof window === 'undefined') {
-    return Promise.reject(new Error('Entorno sin navegador'));
-  }
-  if (window.XLSX) {
+  if (typeof window !== 'undefined' && window.XLSX) {
     return Promise.resolve(window.XLSX);
   }
-  if (xlsxLoadPromise) {
-    return xlsxLoadPromise;
-  }
-  xlsxLoadPromise = new Promise((resolve, reject) => {
+  if (xlsxLoaderPromise) return xlsxLoaderPromise;
+
+  xlsxLoaderPromise = new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = XLSX_CDN_URL;
+    script.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
     script.async = true;
     script.onload = () => {
       if (window.XLSX) resolve(window.XLSX);
-      else {
-        xlsxLoadPromise = null;
-        reject(new Error('La librería SheetJS (xlsx) no se inicializó.'));
-      }
+      else reject(new Error('La librería SheetJS (xlsx) no está disponible.'));
     };
     script.onerror = () => {
-      xlsxLoadPromise = null;
-      reject(new Error('No se pudo cargar la librería SheetJS (xlsx).'));
+      xlsxLoaderPromise = null;
+      reject(new Error('No se pudo cargar la librería de Excel.'));
     };
     document.head.appendChild(script);
   });
-  return xlsxLoadPromise;
+
+  return xlsxLoaderPromise;
 }
 
 export async function readExcelWorkbook(file) {
   await ensureXlsxLoaded();
-  if (!window.XLSX) {
-    throw new Error('La librería SheetJS (xlsx) no está disponible.');
-  }
   const buffer = await file.arrayBuffer();
   const workbook = window.XLSX.read(buffer, { type: 'array', cellDates: false });
   return {
@@ -533,9 +523,6 @@ const EXPORT_FIELDS = [
 
 export async function exportAsXlsx(records) {
   await ensureXlsxLoaded();
-  if (!window.XLSX) {
-    throw new Error('La librería SheetJS (xlsx) no está disponible.');
-  }
 
   const rows = records.map((item) => ({
     'Expediente': item.expediente || '',

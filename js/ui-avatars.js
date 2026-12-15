@@ -1,6 +1,5 @@
-import { buildWhatsAppUrl, ESPECIALIDADES, escapeHtml, getCompletenessScore, getEspecialidadMeta, matchesGrupoSection } from './utils.js';
+import { escapeHtml } from './utils.js';
 import { refreshIcons } from './motion.js';
-import { getInlineIcon } from './icons.js';
 
 export const MATERIAL_TO_LUCIDE = {
   pets: 'paw-print',
@@ -29,24 +28,24 @@ export function getLucideIconName(iconId) {
 }
 
 export const AVATAR_PASTEL_SWATCHES = [
-  { id: 'pastel-sky', label: 'Azul cielo', css: '#DCE9FF', textColor: '#191B23' },
-  { id: 'pastel-slate', label: 'Gris pizarra', css: '#E2E5EC', textColor: '#191B23' },
-  { id: 'pastel-mint', label: 'Verde menta', css: '#D7F2E3', textColor: '#191B23' },
-  { id: 'pastel-rose', label: 'Rosa coral', css: '#FFE0DC', textColor: '#191B23' },
-  { id: 'pastel-lavender', label: 'Lavanda', css: '#EBDFFF', textColor: '#191B23' },
-  { id: 'pastel-amber', label: 'Ámbar suave', css: '#FFEBC6', textColor: '#191B23' },
-  { id: 'pastel-blush', label: 'Rubor pastel', css: '#FFDDF0', textColor: '#191B23' },
-  { id: 'pastel-aqua', label: 'Agua marina', css: '#D4F0F7', textColor: '#191B23' }
+  { id: 'pastel-sky', label: 'Azul cielo', css: '#DCE9FF', textColor: '#1D1D1F' },
+  { id: 'pastel-slate', label: 'Gris pizarra', css: '#E5E7EB', textColor: '#1D1D1F' },
+  { id: 'pastel-mint', label: 'Verde menta', css: '#D7F2E3', textColor: '#1D1D1F' },
+  { id: 'pastel-rose', label: 'Rosa coral', css: '#FFE0DC', textColor: '#1D1D1F' },
+  { id: 'pastel-lavender', label: 'Lavanda', css: '#EBDFFF', textColor: '#1D1D1F' },
+  { id: 'pastel-amber', label: 'Ámbar suave', css: '#FFEBC6', textColor: '#1D1D1F' },
+  { id: 'pastel-blush', label: 'Rosa pastel', css: '#FFDDF0', textColor: '#1D1D1F' },
+  { id: 'pastel-aqua', label: 'Agua marina', css: '#D4F0F7', textColor: '#1D1D1F' }
 ];
 
 export const AVATAR_GRADIENTS = [
-  { id: 'apple-blue', label: 'Azul clásico', css: 'linear-gradient(135deg, #007AFF 0%, #0A58CA 100%)', textColor: '#ffffff' },
+  { id: 'apple-blue', label: 'Azul', css: 'linear-gradient(135deg, #007AFF 0%, #0A58CA 100%)', textColor: '#ffffff' },
   { id: 'graphite', label: 'Grafito', css: 'linear-gradient(135deg, #8E8E93 0%, #48484A 100%)', textColor: '#ffffff' },
   { id: 'emerald', label: 'Esmeralda', css: 'linear-gradient(135deg, #34C759 0%, #1E8E3E 100%)', textColor: '#ffffff' },
   { id: 'coral', label: 'Coral', css: 'linear-gradient(135deg, #FF6961 0%, #E03E36 100%)', textColor: '#ffffff' },
   { id: 'lavender', label: 'Lavanda', css: 'linear-gradient(135deg, #AF52DE 0%, #7B2CBF 100%)', textColor: '#ffffff' },
   { id: 'amber', label: 'Ámbar', css: 'linear-gradient(135deg, #FF9F0A 0%, #D97706 100%)', textColor: '#ffffff' },
-  { id: 'pastel-pink', label: 'Rosa pastel', css: 'linear-gradient(135deg, #FF85A1 0%, #E0527B 100%)', textColor: '#ffffff' },
+  { id: 'pastel-pink', label: 'Rosa', css: 'linear-gradient(135deg, #FF85A1 0%, #E0527B 100%)', textColor: '#ffffff' },
   { id: 'sky', label: 'Cielo', css: 'linear-gradient(135deg, #5AC8FA 0%, #0077B6 100%)', textColor: '#ffffff' }
 ];
 
@@ -116,7 +115,7 @@ export function parseAvatarConfig(avatarStr) {
   return { type: 'default' };
 }
 
-export function applyAvatarToElement(el, persona, avatarOverride = undefined) {
+export function applyAvatarToElement(el, persona, avatarOverride = undefined, { skipIcons = false } = {}) {
   if (!el) return;
   const fallbackInitial = (persona?.nombre || 'G').trim().charAt(0).toUpperCase() || 'G';
   const raw = avatarOverride !== undefined ? avatarOverride : (persona?.avatar || '');
@@ -128,7 +127,7 @@ export function applyAvatarToElement(el, persona, avatarOverride = undefined) {
 
   if (cfg.type === 'photo') {
     el.classList.add('has-photo');
-    el.innerHTML = `<img class="avatar-img" src="${escapeHtml(cfg.src)}" alt="" loading="lazy" decoding="async" width="56" height="56" />`;
+    el.innerHTML = `<img class="avatar-img" src="${escapeHtml(cfg.src)}" alt="" />`;
   } else if (cfg.type === 'monogram') {
     const bgMeta = getAvatarBgMeta(cfg.bg);
     el.classList.add('has-monogram');
@@ -150,16 +149,15 @@ export function applyAvatarToElement(el, persona, avatarOverride = undefined) {
   } else {
     el.textContent = fallbackInitial;
   }
-  if (cfg.type === 'icon') {
-    refreshIcons(el);
-  }
+
+  if (!skipIcons) refreshIcons();
 }
 
 function renderPersonaAvatarMarkup(persona) {
   const fallbackInitial = (persona?.nombre || 'G').trim().charAt(0).toUpperCase() || 'G';
   const cfg = parseAvatarConfig(persona?.avatar || '');
   if (cfg.type === 'photo') {
-    return `<div class="persona-avatar has-photo"><img class="avatar-img" src="${escapeHtml(cfg.src)}" alt="" loading="lazy" decoding="async" width="56" height="56" /></div>`;
+    return `<div class="persona-avatar has-photo"><img class="avatar-img" src="${escapeHtml(cfg.src)}" alt="" /></div>`;
   }
   if (cfg.type === 'monogram') {
     const bgMeta = getAvatarBgMeta(cfg.bg);
@@ -188,19 +186,31 @@ function getPersonaSortRank(persona) {
     : 2;
 }
 
+export function getOrderedPersonas(personas = []) {
+  return [...personas].sort((a, b) => getPersonaSortRank(a) - getPersonaSortRank(b));
+}
+
 export function renderPersonasGrid(personas, allExpedientes) {
   const grid = document.getElementById('personasGrid');
-  const orderedPersonas = [...personas].sort((a, b) => getPersonaSortRank(a) - getPersonaSortRank(b));
+  if (!grid) return;
+
+  const activeItems = allExpedientes.filter((e) => !e.archivado && !e.deleted);
+  const countByPersona = {};
+  allExpedientes.forEach((e) => {
+    if (!e.archivado && !e.deleted) {
+      countByPersona[e.encargado] = (countByPersona[e.encargado] || 0) + 1;
+    }
+  });
+
+  const orderedPersonas = getOrderedPersonas(personas);
   const cardsHtml = orderedPersonas
-    .map((p, idx) => {
-      const count = allExpedientes.filter((e) => e.encargado === p.id && !e.archivado).length;
+    .map((p) => {
+      const count = countByPersona[p.id] || 0;
       const label = count === 1 ? '1 expediente' : `${count} expedientes`;
-      const indexLabel = String(idx + 1).padStart(2, '0');
 
       return `
-        <article class="persona-card" tabindex="0" data-persona-id="${escapeHtml(p.id)}" data-magnetic="card">
-          <div class="card-spotlight" aria-hidden="true"></div>
-            <button
+        <article class="persona-card" role="button" tabindex="0" data-persona-id="${escapeHtml(p.id)}">
+          <button
             type="button"
             class="btn-delete-persona"
             data-action="delete-persona"
@@ -209,36 +219,27 @@ export function renderPersonasGrid(personas, allExpedientes) {
             title="Eliminar perfil"
             aria-label="Eliminar perfil de ${escapeHtml(p.nombre)}"
           >
-            ${getInlineIcon('trash-2')}
+            <i data-lucide="trash-2" aria-hidden="true"></i>
           </button>
-          <div class="persona-card-top">
-            <div class="persona-avatar-wrap">
-              <div class="avatar-orbit" aria-hidden="true"></div>
-              ${renderPersonaAvatarMarkup(p)}
-              <button
-                type="button"
-                class="btn-edit-avatar"
-                data-action="edit-avatar"
-                data-persona-id="${escapeHtml(p.id)}"
-                data-persona-name="${escapeHtml(p.nombre)}"
-                title="Personalizar avatar"
-                aria-label="Personalizar avatar de ${escapeHtml(p.nombre)}"
-              >
-                ${getInlineIcon('pencil')}
-              </button>
-            </div>
-            <span class="persona-index">${indexLabel}</span>
+          <div class="persona-avatar-wrap">
+            ${renderPersonaAvatarMarkup(p)}
+            <button
+              type="button"
+              class="btn-edit-avatar"
+              data-action="edit-avatar"
+              data-persona-id="${escapeHtml(p.id)}"
+              data-persona-name="${escapeHtml(p.nombre)}"
+              title="Editar perfil"
+              aria-label="Editar perfil de ${escapeHtml(p.nombre)}"
+            >
+              <i data-lucide="pencil" aria-hidden="true"></i>
+            </button>
           </div>
-          <div class="persona-meta-stack">
-            <div class="persona-name-col">
-              <div class="persona-name-row">
-                <h2 class="persona-name">${escapeHtml(p.nombre)}</h2>
-              </div>
-              <span class="persona-count-pill">${label}</span>
+          <div class="persona-name-col">
+            <div class="persona-name-row">
+              <h2 class="persona-name">${escapeHtml(p.nombre)}</h2>
             </div>
-            <span class="persona-arrow" aria-hidden="true">
-              ${getInlineIcon('arrow-up-right')}
-            </span>
+            <span class="persona-count-pill">${label}</span>
           </div>
         </article>
       `;
@@ -246,20 +247,21 @@ export function renderPersonasGrid(personas, allExpedientes) {
     .join('');
 
   const addCardHtml = `
-    <button type="button" class="persona-card persona-card-add" id="btnOpenAddPersona" data-magnetic="card">
-      <div class="card-spotlight" aria-hidden="true"></div>
+    <button type="button" class="persona-card persona-card-add" id="btnOpenAddPersona">
       <span class="persona-add-icon" aria-hidden="true">
-        ${getInlineIcon('user-plus')}
+        <i data-lucide="user-plus"></i>
       </span>
-      <span class="persona-add-copy">
-        <span class="persona-add-title">Agregar persona</span>
-        <span class="persona-add-subtitle">Crea un nuevo perfil para el equipo</span>
-      </span>
+      <span class="persona-add-title">Agregar encargado</span>
     </button>
   `;
 
   grid.innerHTML = cardsHtml + addCardHtml;
-  if (orderedPersonas.some((p) => parseAvatarConfig(p?.avatar || '').type === 'icon')) {
-    refreshIcons(grid);
+
+  const totalMeta = document.getElementById('welcomeTotalCount');
+  if (totalMeta) {
+    totalMeta.textContent =
+      activeItems.length === 1 ? '1 expediente activo' : `${activeItems.length} expedientes activos`;
   }
+
+  refreshIcons();
 }

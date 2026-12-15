@@ -63,11 +63,13 @@ export const sidebarSyncText = document.getElementById('sidebarSyncText');
 export const sidebarSyncMeta = document.getElementById('sidebarSyncMeta');
 export const personaSwitcher = document.getElementById('personaSwitcher');
 export const btnSwitchPersona = document.getElementById('btnSwitchPersona');
-export const personaDropdown = document.getElementById('personaDropdown');
-export const personaDropdownList = document.getElementById('personaDropdownList');
+export const personaPopover = document.getElementById('personaPopover');
+export const personaPopoverList = document.getElementById('personaPopoverList');
 export const activePersonaAvatar = document.getElementById('activePersonaAvatar');
 export const activePersonaName = document.getElementById('activePersonaName');
-export const activePersonaCount = document.getElementById('activePersonaCount');
+export const accountSwitchBackdrop = document.getElementById('accountSwitchBackdrop');
+export const accountSwitchSheet = document.getElementById('accountSwitchSheet');
+export const accountSheetList = document.getElementById('accountSheetList');
 export const sidebar = document.getElementById('sidebar');
 export const sidebarBackdrop = document.getElementById('sidebarBackdrop');
 export const sidebarNav = document.getElementById('sidebarNav');
@@ -301,7 +303,7 @@ export function showAdminControlsView() {
   adminPinForm?.classList.add('hidden');
   adminControlsBody?.classList.remove('hidden');
   if (adminPanelSubtitle) {
-    adminPanelSubtitle.textContent = 'Activa o desactiva funciones visibles en la interfaz';
+    adminPanelSubtitle.textContent = '';
   }
 }
 
@@ -317,7 +319,7 @@ export function openAdminPanelModal() {
     adminControlsBody?.classList.add('hidden');
     adminPinForm?.classList.remove('hidden');
     if (adminPanelSubtitle) {
-      adminPanelSubtitle.textContent = 'Ingresa el PIN para administrar opciones visibles';
+      adminPanelSubtitle.textContent = 'Ingresa el PIN';
     }
   }
 
@@ -502,6 +504,7 @@ export function isAnyModalOpen() {
     docViewerModal,
     driveConfigModal,
     adminPanelModal,
+    accountSwitchSheet,
     document.getElementById('androidQuickSheet')
   ].some((modal) => modal && !modal.classList.contains('hidden'));
 }
@@ -516,11 +519,13 @@ export function pushModalHistory(modalName) {
     personaId: state.activePersonaId
   };
   if (currentState.modal === modalName) return;
-  window.history.pushState(
-    { ...currentState, modal: modalName },
-    '',
-    window.location.hash || '#/'
-  );
+  const nextState = { ...currentState, modal: modalName };
+  const nextUrl = window.location.hash || '#/';
+  if (currentState.modal) {
+    window.history.replaceState(nextState, '', nextUrl);
+  } else {
+    window.history.pushState(nextState, '', nextUrl);
+  }
 }
 
 export function popModalHistory(modalName) {
@@ -530,9 +535,14 @@ export function popModalHistory(modalName) {
 }
 
 export function triggerInputShake(inputEl) {
-  if (!inputEl) return;
-  inputEl.classList.remove('shake-error');
-  requestAnimationFrame(() => {
-    inputEl.classList.add('shake-error');
-  });
+  if (!inputEl || typeof inputEl.animate !== 'function') return;
+  inputEl.animate(
+    [
+      { transform: 'translateX(0)' },
+      { transform: 'translateX(-5px)' },
+      { transform: 'translateX(5px)' },
+      { transform: 'translateX(0)' }
+    ],
+    { duration: 220, easing: 'ease-out' }
+  );
 }
