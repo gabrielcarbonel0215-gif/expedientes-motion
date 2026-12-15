@@ -1,51 +1,166 @@
 /* =========================================================
-   MOTION LAYER — SUBTLE FUNCTIONAL MICRO-INTERACTIONS (60FPS)
+   MOTION ENGINE CSS — DEDSEC STOP-MOTION & SHARP CUTS
+   GPU-Only (transform, opacity) · Zero blurred shadows
    ========================================================= */
 
-/* Clean Theme Toggle */
+/* Ultrafast DedSec Boot & Cut Curtain */
+.dedsec-boot-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background-color: #050505;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px);
+  background-size: 6px 6px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: auto;
+  will-change: transform, opacity;
+}
+
+/* Static diagonal electric-blue zine slash (never animated) */
+.boot-slash-stripe {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 34vw;
+  min-width: 140px;
+  background: #1A2BFF;
+  clip-path: polygon(34% 0, 100% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+
+.boot-core {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 28px;
+  background: #050505;
+  border: 2px solid #F5F5F5;
+  box-shadow: 6px 6px 0 0 #1A2BFF;
+}
+
+.boot-skull-svg {
+  width: 64px;
+  height: 64px;
+  display: block;
+}
+
+.boot-label {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #F5F5F5;
+}
+
+.boot-bar-track {
+  width: 196px;
+  height: 10px;
+  padding: 2px;
+  background: #050505;
+  border: 2px solid #F5F5F5;
+}
+
+.boot-bar-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #FFE600;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.boot-bar-fill.is-running {
+  animation: bootStepsFill 220ms steps(6, end) forwards;
+}
+
+@keyframes bootStepsFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Subtle stepped micro-glitch on Hero Skull (transform only) */
+@keyframes dedsecSkullStep {
+  0%, 92%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  94% {
+    transform: translate3d(2px, -1px, 0);
+  }
+  96% {
+    transform: translate3d(-2px, 1px, 0);
+  }
+  98% {
+    transform: translate3d(1px, 0, 0);
+  }
+}
+
+.welcome-skull-svg {
+  animation: dedsecSkullStep 3.8s steps(1, end) infinite;
+  will-change: transform;
+}
+
+/* Brutalist Theme Toggle */
 .btn-theme-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
   padding: 7px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--border-subtle);
+  border-radius: 2px;
+  border: 2px solid var(--border-strong);
   background: var(--surface);
   color: var(--text-primary);
-  font-family: var(--font-heading);
-  font-size: 12.5px;
-  font-weight: 500;
-  transition: transform 0.16s var(--ease-spring), border-color 0.16s ease, background-color 0.16s ease;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  transition: background-color 80ms steps(2), color 80ms steps(2), border-color 80ms steps(2);
 }
 
 .btn-theme-toggle:hover {
-  background: var(--surface-hover);
-  border-color: var(--border-strong);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.btn-theme-toggle:hover .lucide {
+  color: #FFE600;
 }
 
 .btn-theme-toggle:active {
-  transform: scale(0.97);
+  transform: translate(2px, 2px);
 }
 
 .btn-theme-toggle .lucide {
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 
 .btn-theme-icon-only {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   padding: 0;
 }
 
-/* Click-to-Copy Borderless Hover & Feedback Pill */
+/* Instant Copy Highlight & Signal Yellow Pill */
 .copyable-field {
   position: relative;
   cursor: copy;
-  border-radius: 6px;
-  padding: 1px 5px;
-  margin: -1px -5px;
-  transition: background-color 0.16s ease, color 0.16s ease;
+  border-radius: 2px;
+  padding: 1px 4px;
+  margin: -1px -4px;
+  transition: background-color 70ms steps(2), color 70ms steps(2);
 }
 
 .copyable-field:hover {
@@ -55,7 +170,7 @@
 .copyable-field.is-copied {
   background: var(--copy-bg) !important;
   color: var(--copy-text) !important;
-  box-shadow: 0 0 0 1px var(--copy-border);
+  outline: 1px solid var(--copy-border);
 }
 
 .copy-burst-pill {
@@ -63,49 +178,50 @@
   z-index: 990;
   pointer-events: none;
   padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--text-primary);
-  color: var(--bg-elevated);
-  box-shadow: var(--shadow-md);
+  border-radius: 2px;
+  background: var(--signal-yellow);
+  color: #050505;
+  border: 2px solid #050505;
+  box-shadow: 3px 3px 0 0 #050505;
   font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
+  text-transform: uppercase;
   transform: translate(-50%, -100%);
-  animation: copyBurstFloat 0.6s var(--ease-out) forwards;
+  animation: copyBurstFloat 520ms steps(5, end) forwards;
 }
 
 @keyframes copyBurstFloat {
   0% {
     opacity: 0;
-    transform: translate(-50%, -40%) scale(0.92);
+    transform: translate(-50%, -35%);
   }
-  25% {
+  20% {
     opacity: 1;
-    transform: translate(-50%, -115%) scale(1);
+    transform: translate(-50%, -110%);
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -175%) scale(0.96);
+    transform: translate(-50%, -175%);
   }
 }
 
-/* Clean Sliding Pill Indicator */
+/* Snappy Sliding Rectangular Block Indicator */
 .has-sliding-indicator {
   position: relative;
 }
 
 .sliding-indicator {
   position: absolute;
-  top: 3px;
+  top: 2px;
   left: 0;
-  height: calc(100% - 6px);
-  border-radius: 7px;
-  background: var(--surface-solid);
-  border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-sm);
+  height: calc(100% - 4px);
+  border-radius: 0px;
+  background: var(--accent);
+  border: 1px solid var(--accent);
   pointer-events: none;
   z-index: 0;
-  transition: transform 0.22s var(--ease-spring), width 0.22s var(--ease-spring), opacity 0.16s ease;
+  transition: transform 140ms var(--ease-cut), width 140ms var(--ease-cut), opacity 90ms steps(2);
 }
 
 .has-sliding-indicator > button,
@@ -118,6 +234,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .welcome-skull-svg,
+  .boot-bar-fill.is-running {
+    animation: none !important;
+  }
   *,
   *::before,
   *::after {

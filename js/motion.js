@@ -1,9 +1,9 @@
 /* =========================================================
-   MOTION ENGINE — APPLE / LINEAR FUNCTIONAL MICRO-INTERACTIONS
-   GPU-Only (transform, opacity) · Zero Forced Reflows
+   MOTION ENGINE — WATCH DOGS 2 / DEDSEC STOP-MOTION
+   Zero GSAP · WAAPI Only (transform, opacity) · 60fps Android
    ========================================================= */
 
-const THEME_STORAGE_KEY = 'expedientes_motion_theme_v1';
+const THEME_STORAGE_KEY = 'expedientes_dedsec_theme_v1';
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
@@ -15,18 +15,17 @@ const isMobileViewport = () =>
   window.matchMedia &&
   window.matchMedia('(max-width: 860px)').matches;
 
-const hasGsap = () => typeof window !== 'undefined' && typeof window.gsap !== 'undefined';
-
 let headerObserver = null;
 let toolbarObserver = null;
 let activeViewKind = 'welcome';
+let bootCutToken = 0;
 
 /* ---------------- Lucide Icon Hydration ---------------- */
 export function refreshIcons() {
   if (typeof window === 'undefined' || !window.lucide?.createIcons) return;
   try {
     window.lucide.createIcons({
-      attrs: { 'stroke-width': 1.75 }
+      attrs: { 'stroke-width': 2 }
     });
   } catch {
     // ignore transient DOM icon errors
@@ -38,21 +37,21 @@ export function syncThemeColorMeta(view = activeViewKind) {
   if (view) activeViewKind = view;
   const meta = document.getElementById('metaThemeColor');
   if (!meta) return;
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-  meta.setAttribute('content', isDark ? '#000000' : '#F5F5F7');
+  const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+  meta.setAttribute('content', isDark ? '#050505' : '#F4F4F0');
 }
 
 export function getSavedTheme() {
   try {
     const val = localStorage.getItem(THEME_STORAGE_KEY);
-    return val === 'dark' ? 'dark' : 'light';
+    return val === 'light' ? 'light' : 'dark';
   } catch {
-    return 'light';
+    return 'dark';
   }
 }
 
 export function applyTheme(theme) {
-  const mode = theme === 'dark' ? 'dark' : 'light';
+  const mode = theme === 'light' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', mode);
   try {
     localStorage.setItem(THEME_STORAGE_KEY, mode);
@@ -83,7 +82,7 @@ export function initThemeToggle() {
     if (btn.dataset.themeBound === '1') return;
     btn.dataset.themeBound = '1';
     btn.addEventListener('click', () => {
-      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
       applyTheme(current === 'dark' ? 'light' : 'dark');
     });
   });
@@ -138,21 +137,88 @@ export function setupWorkspaceHeaderObserver() {
   }
 }
 
-/* ---------------- Clean View Transitions (180ms GPU Only) ---------------- */
-export function runViewTransition(swapFn, { direction = 'forward' } = {}) {
-  scrollToTopInstant();
-  if (typeof swapFn === 'function') swapFn();
-  refreshIcons();
+/* ---------------- DedSec Boot / Cut Transitions (< 400ms) ---------------- */
+export function playBootCut({ label = '// EXPEDIENTES', onMidpoint = null } = {}) {
+  const token = ++bootCutToken;
+  const overlay = document.getElementById('dedsecBootOverlay');
+  const labelEl = document.getElementById('bootLabel');
+  const barFill = document.getElementById('bootBarFill');
 
-  if (prefersReducedMotion() || !hasGsap()) return;
-  const activeStage = document.querySelector('#appShell:not(.hidden), #welcomeScreen:not(.hidden)');
-  if (!activeStage) return;
+  if (!overlay || prefersReducedMotion()) {
+    onMidpoint?.();
+    overlay?.classList.add('hidden');
+    return;
+  }
 
-  window.gsap.fromTo(
-    activeStage,
-    { opacity: 0.72, y: direction === 'forward' ? 6 : -6 },
-    { opacity: 1, y: 0, duration: 0.18, ease: 'power2.out', clearProps: 'transform,opacity' }
-  );
+  if (labelEl) labelEl.textContent = label;
+  overlay.classList.remove('hidden');
+
+  if (barFill) {
+    barFill.classList.remove('is-running');
+    void barFill.offsetWidth;
+    barFill.classList.add('is-running');
+  }
+
+  if (typeof overlay.animate === 'function') {
+    overlay.animate(
+      [
+        { opacity: 0.92, transform: 'translate3d(-4%, 0, 0)' },
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+      ],
+      { duration: 90, easing: 'steps(3, end)', fill: 'forwards' }
+    );
+  }
+
+  setTimeout(() => {
+    if (token !== bootCutToken) return;
+    onMidpoint?.();
+  }, 85);
+
+  setTimeout(() => {
+    if (token !== bootCutToken) return;
+    if (typeof overlay.animate === 'function') {
+      const exitAnim = overlay.animate(
+        [
+          { transform: 'translate3d(0, 0, 0)', opacity: 1 },
+          { transform: 'translate3d(100%, 0, 0)', opacity: 0.9 }
+        ],
+        { duration: 140, easing: 'steps(4, end)' }
+      );
+      exitAnim.onfinish = () => {
+        if (token !== bootCutToken) return;
+        overlay.classList.add('hidden');
+        barFill?.classList.remove('is-running');
+      };
+    } else {
+      overlay.classList.add('hidden');
+      barFill?.classList.remove('is-running');
+    }
+  }, 240);
+
+  // Safety guarantee so curtain never remains visible after rapid transitions
+  setTimeout(() => {
+    if (token !== bootCutToken) return;
+    overlay.classList.add('hidden');
+    barFill?.classList.remove('is-running');
+  }, 460);
+}
+
+export function playInitialBootOverlay() {
+  if (prefersReducedMotion()) return;
+  const label = (window.location.hash || '').startsWith('#/perfil/') ? '// WORKSPACE' : '// EXPEDIENTES';
+  playBootCut({ label });
+}
+
+export function runViewTransition(swapFn, { direction = 'forward', label = '' } = {}) {
+  const cutLabel = label || (direction === 'back' ? '// INICIO' : '// EXPEDIENTES');
+  playBootCut({
+    label: cutLabel,
+    onMidpoint: () => {
+      scrollToTopInstant();
+      if (typeof swapFn === 'function') swapFn();
+      refreshIcons();
+    }
+  });
 }
 
 export function playWelcomeEntrance() {
@@ -167,30 +233,39 @@ export function playWorkspaceEntrance() {
   setupWorkspaceHeaderObserver();
 }
 
-/* ---------------- Tabular KPI Counter ---------------- */
+/* ---------------- Stepped Digital KPI Counter (Zero GSAP) ---------------- */
+const kpiTimerMap = new WeakMap();
+
 export function animateKpiValue(el, target) {
   if (!el) return;
   const num = Number(target) || 0;
-  const current = Number(String(el.textContent || '').replace(/\D+/g, ''));
-  if (current === num) return;
+  const prevTimer = kpiTimerMap.get(el);
+  if (prevTimer) clearTimeout(prevTimer);
 
-  if (prefersReducedMotion() || !hasGsap() || Number.isNaN(current)) {
+  const current = Number(String(el.textContent || '').replace(/\D+/g, ''));
+  if (current === num || prefersReducedMotion() || Number.isNaN(current)) {
     el.textContent = String(num);
     return;
   }
 
-  const counter = { val: current };
-  window.gsap.to(counter, {
-    val: num,
-    duration: 0.24,
-    ease: 'power2.out',
-    onUpdate: () => {
-      el.textContent = String(Math.round(counter.val));
+  const steps = [0.35, 0.72, 1];
+  let idx = 0;
+
+  const tick = () => {
+    const ratio = steps[idx];
+    el.textContent = String(Math.round(current + (num - current) * ratio));
+    idx += 1;
+    if (idx < steps.length) {
+      kpiTimerMap.set(el, setTimeout(tick, 40));
+    } else {
+      kpiTimerMap.delete(el);
     }
-  });
+  };
+
+  kpiTimerMap.set(el, setTimeout(tick, 20));
 }
 
-/* ---------------- Sliding Active Pill Indicator (RAF Batched) ---------------- */
+/* ---------------- Sliding Active Block Indicator (RAF Batched) ---------------- */
 const indicatorRafMap = new WeakMap();
 
 export function updateSlidingIndicator(containerSelector) {
@@ -230,39 +305,44 @@ export function updateSlidingIndicator(containerSelector) {
   indicatorRafMap.set(container, rafId);
 }
 
-/* ---------------- Modal, Bottom-Sheet & Popover Animations ---------------- */
+/* ---------------- Modal, Bottom-Sheet & Popover Cuts (WAAPI) ---------------- */
 export function animateModalOpen(modalEl) {
   refreshIcons();
-  if (!modalEl || prefersReducedMotion() || !hasGsap()) return;
-  const gsap = window.gsap;
+  if (!modalEl || prefersReducedMotion() || typeof modalEl.animate !== 'function') return;
 
   if (isMobileViewport()) {
-    gsap.fromTo(
-      modalEl,
-      { yPercent: 100, opacity: 1 },
-      { yPercent: 0, opacity: 1, duration: 0.24, ease: 'power3.out', clearProps: 'transform,opacity' }
+    modalEl.animate(
+      [
+        { transform: 'translate3d(0, 100%, 0)' },
+        { transform: 'translate3d(0, 0, 0)' }
+      ],
+      { duration: 190, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
     );
     return;
   }
 
-  gsap.fromTo(
-    modalEl,
-    { xPercent: -50, yPercent: -50, y: 8, scale: 0.98, opacity: 0 },
-    { xPercent: -50, yPercent: -50, y: 0, scale: 1, opacity: 1, duration: 0.18, ease: 'power2.out', clearProps: 'opacity' }
+  modalEl.animate(
+    [
+      { opacity: 0.25, transform: 'translate(-50%, -50%) translate3d(0, 10px, 0) scale(0.98)' },
+      { opacity: 1, transform: 'translate(-50%, -50%) translate3d(0, 0, 0) scale(1)' }
+    ],
+    { duration: 150, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
   );
 }
 
 export function animatePopoverOpen(popoverEl) {
   refreshIcons();
-  if (!popoverEl || prefersReducedMotion() || !hasGsap()) return;
-  window.gsap.fromTo(
-    popoverEl,
-    { opacity: 0, y: -4, scale: 0.97 },
-    { opacity: 1, y: 0, scale: 1, duration: 0.16, ease: 'power2.out', clearProps: 'transform,opacity' }
+  if (!popoverEl || prefersReducedMotion() || typeof popoverEl.animate !== 'function') return;
+  popoverEl.animate(
+    [
+      { opacity: 0, transform: 'translate3d(0, -6px, 0)' },
+      { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+    ],
+    { duration: 120, easing: 'steps(3, end)' }
   );
 }
 
-/* ---------------- Compact Copy Pill ---------------- */
+/* ---------------- Signal Yellow Copy Sticker ---------------- */
 export function spawnCopyBurst(anchorEl, label = 'Copiado') {
   if (!anchorEl) return;
   const rect = anchorEl.getBoundingClientRect();
@@ -272,7 +352,7 @@ export function spawnCopyBurst(anchorEl, label = 'Copiado') {
   pill.style.left = `${rect.left + rect.width / 2}px`;
   pill.style.top = `${rect.top}px`;
   document.body.appendChild(pill);
-  setTimeout(() => pill.remove(), 620);
+  setTimeout(() => pill.remove(), 540);
 }
 
 /* ---------------- Master Motion Init ---------------- */

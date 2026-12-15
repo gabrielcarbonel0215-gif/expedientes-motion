@@ -1,5 +1,6 @@
 /* =========================================================
-   MOBILE & ANDROID NATIVE TOUCH ARCHITECTURE
+   MOBILE & ANDROID NATIVE TOUCH — DEDSEC BRUTALIST
+   Zero backdrop-filter · Zero blurred shadows · >=48px targets
    ========================================================= */
 
 /* Hidden on desktop viewports */
@@ -21,24 +22,31 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 52px;
-  padding: 11px 12px;
-  border-radius: 12px;
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-subtle);
+  min-height: 54px;
+  padding: 10px 12px;
+  border-radius: 2px;
+  border: 2px solid var(--border-strong);
+  background: var(--surface);
   color: var(--text-primary);
   text-align: left;
-  transition: background-color 0.14s ease, transform 0.14s var(--ease-spring);
+  transition: background-color 80ms steps(2), color 80ms steps(2), border-color 80ms steps(2),
+    transform 90ms var(--ease-cut);
 }
 
 .android-quick-tile:active {
-  background: var(--surface-hover);
-  transform: scale(0.98);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+  transform: translate(1px, 1px);
+}
+
+.android-quick-tile:active .lucide {
+  color: #FFE600;
 }
 
 .android-quick-tile .lucide {
-  width: 17px;
-  height: 17px;
+  width: 18px;
+  height: 18px;
   color: var(--accent);
 }
 
@@ -46,46 +54,45 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  gap: 1px;
+  gap: 2px;
 }
 
 .android-quick-tile-copy strong {
-  font-family: var(--font-heading);
-  font-size: 13px;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
 }
 
 .android-quick-tile-copy span {
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
   color: var(--text-secondary);
 }
 
 .android-quick-tile.is-disabled {
-  opacity: 0.45;
+  opacity: 0.4;
 }
 
-/* Desktop sticky toolbar enhancement */
+/* Desktop sticky toolbar enhancement (zero backdrop-filter) */
 .toolbar {
   position: sticky;
   top: 64px;
   z-index: 90;
-  transition: background-color 0.18s ease, box-shadow 0.18s ease, padding 0.18s ease, border-radius 0.18s ease;
 }
 
 .toolbar.is-stuck {
   padding: 9px 12px;
-  border-radius: 12px;
-  background: var(--surface-glass);
-  backdrop-filter: blur(16px);
-  border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-sm);
+  border-radius: 2px;
+  background: var(--bg-elevated);
+  border: 2px solid var(--border-strong);
+  box-shadow: var(--shadow-hard-sm);
 }
 
 /* =========================================================
    MOBILE / ANDROID VIEWPORT (<= 860px)
    ========================================================= */
 @media (max-width: 860px) {
-  /* 1. Native Mobile TopAppBar */
   .topbar {
     height: calc(56px + var(--safe-top));
     padding: var(--safe-top) 12px 0;
@@ -115,16 +122,15 @@
   }
 
   .topbar-compact-title {
-    max-width: 120px;
-    font-size: 12.5px;
+    max-width: 112px;
+    font-size: 11.5px;
   }
 
   .account-switcher-btn {
-    min-height: 40px;
+    min-height: 42px;
     padding: 4px 10px 4px 6px;
   }
 
-  /* 2. Workspace Ergonomics & Safe Bottom Padding */
   .app-layout {
     grid-template-columns: 1fr;
   }
@@ -140,7 +146,7 @@
   }
 
   .kpi-card {
-    padding: 13px 14px;
+    padding: 12px 14px;
     gap: 6px;
   }
 
@@ -159,7 +165,6 @@
     position: static;
     padding: 0;
     background: transparent;
-    backdrop-filter: none;
     border: none;
     box-shadow: none;
   }
@@ -211,8 +216,8 @@
   .btn-icon-close,
   .avatar-studio-close,
   .btn-act-icon {
-    min-width: 42px;
-    min-height: 42px;
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .actuacion-chip,
@@ -225,24 +230,24 @@
   .sidebar-item {
     min-height: 48px;
     padding: 10px 14px;
-    font-size: 14px;
+    font-size: 13px;
   }
 
-  /* 3. Floating Mobile Bottom Navigation Dock */
+  /* Crisp Brutalist Mobile Bottom Navigation Dock */
   .android-bottom-nav {
     position: fixed;
-    left: 12px;
-    right: 12px;
+    left: 10px;
+    right: 10px;
     bottom: max(10px, var(--safe-bottom));
     z-index: 210;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     align-items: center;
-    padding: 6px 8px;
-    border-radius: 20px;
-    background: var(--surface-solid);
-    border: 1px solid var(--border-strong);
-    box-shadow: var(--shadow-lg);
+    padding: 6px;
+    border-radius: 2px;
+    background: var(--bg-elevated);
+    border: 2px solid var(--border-strong);
+    box-shadow: 4px 4px 0 0 var(--hard-shadow);
   }
 
   .android-nav-btn {
@@ -253,25 +258,27 @@
     align-items: center;
     justify-content: center;
     gap: 3px;
-    border: none;
+    border: 2px solid transparent;
     background: transparent;
-    border-radius: 12px;
+    border-radius: 2px;
     color: var(--text-secondary);
-    font-family: var(--font-heading);
-    font-size: 10.5px;
-    font-weight: 500;
-    padding: 4px;
-    transition: color 0.15s ease, background-color 0.15s ease;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 4px 2px;
+    transition: color 80ms steps(2), background-color 80ms steps(2);
   }
 
   .android-nav-btn .lucide {
-    width: 19px;
-    height: 19px;
+    width: 18px;
+    height: 18px;
   }
 
   .android-nav-btn.is-active {
-    color: var(--accent);
-    background: var(--accent-soft);
+    color: #FFFFFF;
+    background: var(--accent);
+    border-color: var(--accent);
   }
 
   .android-nav-fab {
@@ -280,41 +287,42 @@
     min-width: 48px;
     min-height: 48px;
     margin: -14px auto 0;
-    border-radius: 50%;
+    border-radius: 2px;
     background: var(--accent);
     color: #FFFFFF;
-    box-shadow: 0 6px 18px rgba(0, 113, 227, 0.3);
+    border: 2px solid var(--border-ink);
+    box-shadow: 3px 3px 0 0 var(--border-ink);
   }
 
   .app-shell.is-read-mode .android-nav-fab {
-    background: var(--text-primary);
-    color: var(--bg-elevated);
-    box-shadow: var(--shadow-md);
+    background: var(--signal-yellow);
+    color: #050505;
+    border-color: #050505;
   }
 
   .ai-fab {
     right: 14px;
-    bottom: calc(82px + var(--safe-bottom));
+    bottom: calc(84px + var(--safe-bottom));
     width: 46px;
     height: 46px;
   }
 
-  /* 4. Native Mobile Swipe-Down Bottom Sheets */
+  /* Native Mobile Swipe-Down Bottom Sheets */
   .sheet-grab-handle {
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
-    padding: 9px 0 4px;
+    padding: 10px 0 4px;
     cursor: grab;
     flex-shrink: 0;
     touch-action: none;
   }
 
   .sheet-grab-handle span {
-    width: 38px;
+    width: 44px;
     height: 4px;
-    border-radius: 999px;
+    border-radius: 0px;
     background: var(--border-strong);
   }
 
@@ -329,12 +337,12 @@
     height: auto;
     max-height: 82dvh;
     border-right: none;
-    border-top: 1px solid var(--border-strong);
-    border-radius: 20px 20px 0 0;
+    border-top: 3px solid var(--accent);
+    border-radius: 2px 2px 0 0;
     padding: 4px 14px calc(14px + var(--safe-bottom));
     transform: translateY(105%);
-    transition: transform 0.24s var(--ease-out);
-    box-shadow: var(--shadow-lg);
+    transition: transform 190ms var(--ease-cut);
+    box-shadow: none;
   }
 
   .sidebar.is-open {
@@ -349,7 +357,8 @@
     z-index: 410;
     width: 100%;
     height: 82dvh;
-    border-radius: 20px 20px 0 0;
+    border-radius: 2px 2px 0 0;
+    border-top: 3px solid var(--accent);
     padding-bottom: var(--safe-bottom);
   }
 
@@ -372,8 +381,12 @@
     width: 100%;
     max-width: 100%;
     max-height: 92dvh;
-    border-radius: 20px 20px 0 0;
+    border-radius: 2px 2px 0 0;
+    border-left: none;
+    border-right: none;
     border-bottom: none;
+    border-top: 3px solid var(--accent);
+    box-shadow: none;
     padding-bottom: var(--safe-bottom);
   }
 
@@ -405,6 +418,6 @@
   }
 
   .toast {
-    bottom: calc(82px + var(--safe-bottom));
+    bottom: calc(84px + var(--safe-bottom));
   }
 }

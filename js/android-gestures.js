@@ -6,7 +6,6 @@ import {
 } from './motion.js';
 import { popModalHistory, pushModalHistory } from './state.js';
 
-const hasGsap = () => typeof window !== 'undefined' && typeof window.gsap !== 'undefined';
 const isMobile = () =>
   typeof window !== 'undefined' &&
   window.matchMedia &&
@@ -24,7 +23,7 @@ let quickClearBtnEl = null;
 let bottomNavEl = null;
 let centerFabEl = null;
 
-/* ---------------- 1. Mobile Swipe-to-Dismiss Bottom Sheets ---------------- */
+/* ---------------- 1. Mobile Swipe-to-Dismiss Bottom Sheets (Zero GSAP) ---------------- */
 function ensureGrabHandle(sheetEl) {
   if (!sheetEl || sheetEl.querySelector('.sheet-grab-handle')) return;
   const handle = document.createElement('div');
@@ -148,30 +147,34 @@ export function initBottomSheetGestures({ onCloseSidebar, onCloseQuickSheet, onC
       sheetEl.style.transition = '';
 
       if (shouldDismiss) {
-        if (hasGsap() && !prefersReduced()) {
-          window.gsap.to(sheetEl, {
-            yPercent: 100,
-            y: 0,
-            duration: 0.2,
-            ease: 'power2.in',
-            onComplete: () => {
-              sheetEl.style.transform = '';
-              if (hasGsap()) window.gsap.set(sheetEl, { clearProps: 'transform' });
-              dismissSheetEl(sheetEl, { onCloseSidebar, onCloseQuickSheet, onCloseAccountSheet });
-            }
-          });
+        if (typeof sheetEl.animate === 'function' && !prefersReduced()) {
+          const anim = sheetEl.animate(
+            [
+              { transform: `translate3d(0, ${currentDy}px, 0)` },
+              { transform: 'translate3d(0, 100%, 0)' }
+            ],
+            { duration: 160, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+          );
+          anim.onfinish = () => {
+            sheetEl.style.transform = '';
+            dismissSheetEl(sheetEl, { onCloseSidebar, onCloseQuickSheet, onCloseAccountSheet });
+          };
         } else {
           sheetEl.style.transform = '';
           dismissSheetEl(sheetEl, { onCloseSidebar, onCloseQuickSheet, onCloseAccountSheet });
         }
       } else if (currentDy > 0) {
-        if (hasGsap() && !prefersReduced()) {
-          window.gsap.to(sheetEl, {
-            y: 0,
-            duration: 0.22,
-            ease: 'power2.out',
-            clearProps: 'transform'
-          });
+        if (typeof sheetEl.animate === 'function' && !prefersReduced()) {
+          const anim = sheetEl.animate(
+            [
+              { transform: `translate3d(0, ${currentDy}px, 0)` },
+              { transform: 'translate3d(0, 0, 0)' }
+            ],
+            { duration: 170, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+          );
+          anim.onfinish = () => {
+            sheetEl.style.transform = '';
+          };
         } else {
           sheetEl.style.transform = '';
         }
