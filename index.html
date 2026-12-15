@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" id="metaThemeColor" content="#050505" />
+  <meta name="theme-color" id="metaThemeColor" content="#000000" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/motion.css" />
@@ -25,47 +25,156 @@
 </head>
 <body>
   <!-- =========================================================
-       DEDSEC BOOT / CUT CURTAIN (non-blocking 380ms stop-motion)
+       DEDSEC BOOT / CUT CURTAIN (5-frame pixel stop-motion + scaleX cut)
        ========================================================= -->
   <div class="dedsec-boot-overlay hidden" id="dedsecBootOverlay" aria-hidden="true">
+    <pre class="boot-ascii-bg" aria-hidden="true">               @@@@@@@@@@@@@@@@
+           @@@@@@@@@@@@@@@@@@@@@@@@
+        @@@@@@@%%%%%%%%%%%%%%%%@@@@@@@
+      @@@@@@%%%%##############%%%%@@@@@@
+     @@@@@%%%####************####%%%@@@@@
+    @@@@@%%###***++++++++++++***###%%@@@@@
+   @@@@@%%###**++*++++++++++*++**###%%@@@@@
+   @@@@@%##*        %@@@@%        *##%@@@@@
+  @@@@@@%#*          %@@%          *#%@@@@@@
+  @@@@@@%*     ##    %@@%    ##     *%@@@@@@
+  @@@@@@%*           %@@%           *%@@@@@@
+  @@@@@@%#*         %@@@@%         *#%@@@@@@
+   @@@@@@%##**+     @@@@@@     +**##%@@@@@@
+   @@@@@@@%%##*+    @@  @@    +*##%%@@@@@@@
+    @@@@@@@%%##*   @@    @@   *##%%@@@@@@@
+     @@@@@@@%%#*+   +@@@@+   +*#%%@@@@@@@
+      @@@@@@@%%##**++*++*++**##%%@@@@@@@
+        @@@@@@%%#####****#####%%@@@@@@
+        @@@@%%*                *%%@@@@
+        @@@@%%*  ##  ####  ##  *%%@@@@
+         @@@%%*  ##  ####  ##  *%%@@@
+          @@%%*  ##  ####  ##  *%%@@
+           @%%*                *%%@
+            %%#*+============+*#%%
+             %%%##############%%%
+               @@@@@@@@@@@@@@@@</pre>
     <div class="boot-slash-stripe" aria-hidden="true"></div>
     <div class="boot-core">
-      <svg class="boot-skull-svg" id="bootSkullSvg" viewBox="0 0 64 64" shape-rendering="crispEdges" aria-hidden="true">
-        <rect x="18" y="8" width="28" height="4" fill="#F5F5F5"/>
-        <rect x="14" y="12" width="36" height="4" fill="#F5F5F5"/>
-        <rect x="10" y="16" width="44" height="18" fill="#F5F5F5"/>
-        <rect x="14" y="34" width="36" height="6" fill="#F5F5F5"/>
-        <rect x="18" y="40" width="28" height="14" fill="#F5F5F5"/>
-        <rect x="16" y="20" width="12" height="9" fill="#050505"/>
-        <rect x="20" y="22" width="4" height="5" fill="#1A2BFF"/>
-        <rect x="36" y="20" width="12" height="9" fill="#050505"/>
-        <rect x="40" y="22" width="4" height="5" fill="#FFE600"/>
-        <rect x="30" y="31" width="4" height="7" fill="#050505"/>
-        <rect x="22" y="44" width="3" height="10" fill="#050505"/>
-        <rect x="28" y="44" width="3" height="10" fill="#050505"/>
-        <rect x="33" y="44" width="3" height="10" fill="#050505"/>
-        <rect x="39" y="44" width="3" height="10" fill="#050505"/>
-      </svg>
+      <span class="boot-corner-tag">ESTUDIO // 2026</span>
+      <div class="boot-sprite-stage" id="bootSpriteStage" aria-hidden="true">
+        <!-- Frame 0: Crisp 24x24 B&W pixel skull -->
+        <svg class="boot-sprite-frame" data-frame="0" viewBox="0 0 24 24" shape-rendering="crispEdges">
+          <rect x="8" y="3" width="8" height="1" fill="#FFFFFF"/>
+          <rect x="6" y="4" width="12" height="1" fill="#FFFFFF"/>
+          <rect x="5" y="5" width="14" height="1" fill="#FFFFFF"/>
+          <rect x="4" y="6" width="16" height="6" fill="#FFFFFF"/>
+          <rect x="5" y="12" width="14" height="3" fill="#FFFFFF"/>
+          <rect x="7" y="15" width="10" height="4" fill="#FFFFFF"/>
+          <rect x="6" y="8" width="4" height="4" fill="#000000"/>
+          <rect x="14" y="8" width="4" height="4" fill="#000000"/>
+          <rect x="11" y="12" width="2" height="2" fill="#000000"/>
+          <rect x="10" y="13" width="4" height="1" fill="#000000"/>
+          <rect x="8" y="17" width="1" height="3" fill="#000000"/>
+          <rect x="10" y="17" width="1" height="3" fill="#000000"/>
+          <rect x="13" y="17" width="1" height="3" fill="#000000"/>
+          <rect x="15" y="17" width="1" height="3" fill="#000000"/>
+        </svg>
+        <!-- Frame 1: Eye gleam + 1px offset -->
+        <svg class="boot-sprite-frame" data-frame="1" viewBox="0 0 24 24" shape-rendering="crispEdges">
+          <rect x="8" y="3" width="8" height="1" fill="#FFFFFF"/>
+          <rect x="6" y="4" width="12" height="1" fill="#FFFFFF"/>
+          <rect x="5" y="5" width="14" height="1" fill="#FFFFFF"/>
+          <rect x="4" y="6" width="16" height="6" fill="#FFFFFF"/>
+          <rect x="5" y="12" width="14" height="3" fill="#FFFFFF"/>
+          <rect x="7" y="15" width="10" height="4" fill="#FFFFFF"/>
+          <rect x="6" y="8" width="4" height="4" fill="#000000"/>
+          <rect x="14" y="8" width="4" height="4" fill="#000000"/>
+          <rect x="7" y="9" width="2" height="2" fill="#FFFFFF"/>
+          <rect x="15" y="9" width="2" height="2" fill="#FFFFFF"/>
+          <rect x="11" y="12" width="2" height="2" fill="#000000"/>
+          <rect x="10" y="13" width="4" height="1" fill="#000000"/>
+          <rect x="8" y="17" width="1" height="3" fill="#000000"/>
+          <rect x="10" y="17" width="1" height="3" fill="#000000"/>
+          <rect x="13" y="17" width="1" height="3" fill="#000000"/>
+          <rect x="15" y="17" width="1" height="3" fill="#000000"/>
+        </svg>
+        <!-- Frame 2: Inverted zine flash frame -->
+        <svg class="boot-sprite-frame" data-frame="2" viewBox="0 0 24 24" shape-rendering="crispEdges">
+          <rect width="24" height="24" fill="#FFFFFF"/>
+          <rect x="8" y="3" width="8" height="1" fill="#000000"/>
+          <rect x="6" y="4" width="12" height="1" fill="#000000"/>
+          <rect x="5" y="5" width="14" height="1" fill="#000000"/>
+          <rect x="4" y="6" width="16" height="6" fill="#000000"/>
+          <rect x="5" y="12" width="14" height="3" fill="#000000"/>
+          <rect x="7" y="15" width="10" height="4" fill="#000000"/>
+          <rect x="6" y="8" width="4" height="4" fill="#FFFFFF"/>
+          <rect x="14" y="8" width="4" height="4" fill="#FFFFFF"/>
+          <rect x="11" y="12" width="2" height="2" fill="#FFFFFF"/>
+          <rect x="10" y="13" width="4" height="1" fill="#FFFFFF"/>
+          <rect x="8" y="17" width="1" height="3" fill="#FFFFFF"/>
+          <rect x="10" y="17" width="1" height="3" fill="#FFFFFF"/>
+          <rect x="13" y="17" width="1" height="3" fill="#FFFFFF"/>
+          <rect x="15" y="17" width="1" height="3" fill="#FFFFFF"/>
+        </svg>
+        <!-- Frame 3: Horizontal split tear -->
+        <svg class="boot-sprite-frame" data-frame="3" viewBox="0 0 24 24" shape-rendering="crispEdges">
+          <rect x="9" y="3" width="8" height="1" fill="#FFFFFF"/>
+          <rect x="7" y="4" width="12" height="1" fill="#FFFFFF"/>
+          <rect x="6" y="5" width="14" height="1" fill="#FFFFFF"/>
+          <rect x="5" y="6" width="16" height="6" fill="#FFFFFF"/>
+          <rect x="4" y="12" width="14" height="3" fill="#FFFFFF"/>
+          <rect x="6" y="15" width="10" height="4" fill="#FFFFFF"/>
+          <rect x="7" y="8" width="4" height="4" fill="#000000"/>
+          <rect x="15" y="8" width="4" height="4" fill="#000000"/>
+          <rect x="10" y="12" width="2" height="2" fill="#000000"/>
+          <rect x="9" y="13" width="4" height="1" fill="#000000"/>
+          <rect x="7" y="17" width="1" height="3" fill="#000000"/>
+          <rect x="9" y="17" width="1" height="3" fill="#000000"/>
+          <rect x="12" y="17" width="1" height="3" fill="#000000"/>
+          <rect x="14" y="17" width="1" height="3" fill="#000000"/>
+          <rect x="20" y="2" width="2" height="2" fill="#1A2BFF"/>
+        </svg>
+        <!-- Frame 4: Settled with DedSec corner accent -->
+        <svg class="boot-sprite-frame" data-frame="4" viewBox="0 0 24 24" shape-rendering="crispEdges">
+          <rect x="8" y="3" width="8" height="1" fill="#FFFFFF"/>
+          <rect x="6" y="4" width="12" height="1" fill="#FFFFFF"/>
+          <rect x="5" y="5" width="14" height="1" fill="#FFFFFF"/>
+          <rect x="4" y="6" width="16" height="6" fill="#FFFFFF"/>
+          <rect x="5" y="12" width="14" height="3" fill="#FFFFFF"/>
+          <rect x="7" y="15" width="10" height="4" fill="#FFFFFF"/>
+          <rect x="6" y="8" width="4" height="4" fill="#000000"/>
+          <rect x="14" y="8" width="4" height="4" fill="#000000"/>
+          <rect x="7" y="9" width="2" height="2" fill="#FFFFFF"/>
+          <rect x="15" y="9" width="2" height="2" fill="#FFFFFF"/>
+          <rect x="11" y="12" width="2" height="2" fill="#000000"/>
+          <rect x="10" y="13" width="4" height="1" fill="#000000"/>
+          <rect x="8" y="17" width="1" height="3" fill="#000000"/>
+          <rect x="10" y="17" width="1" height="3" fill="#000000"/>
+          <rect x="13" y="17" width="1" height="3" fill="#000000"/>
+          <rect x="15" y="17" width="1" height="3" fill="#000000"/>
+          <rect x="20" y="2" width="2" height="2" fill="#1A2BFF"/>
+        </svg>
+      </div>
       <div class="boot-label" id="bootLabel">// EXPEDIENTES</div>
-      <div class="boot-bar-track">
-        <span class="boot-bar-fill" id="bootBarFill"></span>
+      <div class="boot-blocks" id="bootBlocks" aria-hidden="true">
+        <span class="boot-block"></span>
+        <span class="boot-block"></span>
+        <span class="boot-block"></span>
+        <span class="boot-block"></span>
+        <span class="boot-block"></span>
+        <span class="boot-block"></span>
+        <span class="boot-block"></span>
+        <span class="boot-block"></span>
       </div>
     </div>
   </div>
 
   <!-- =========================================================
-       WELCOME SCREEN — ASYMMETRIC DEDSEC ZINE
+       WELCOME SCREEN — WATCH DOGS 2 DEDSEC PUNK ZINE MENU
        ========================================================= -->
   <section class="welcome-screen" id="welcomeScreen" aria-label="Selector de perfiles">
+    <div class="welcome-diag-band" aria-hidden="true"></div>
+
     <header class="welcome-topbar">
-      <div class="welcome-brand-inline">
-        <span class="welcome-brand-mark" aria-hidden="true">
-          <img
-            src="https://gabrielcarbonel0215-gif.github.io/expedientes-judiciales/assets/brand-logo-hq.png?v=20261212-5"
-            alt=""
-          />
-        </span>
-        <span class="welcome-brand-name">// Ñiquen Sandoval</span>
+      <div class="welcome-brand-tag">
+        <span class="welcome-brand-dot" aria-hidden="true"></span>
+        <span>ESTUDIO // ACCESO LOCAL</span>
       </div>
       <div class="welcome-topbar-actions">
         <button
@@ -80,7 +189,7 @@
         </button>
         <button
           type="button"
-          class="btn-welcome-edit"
+          class="welcome-edit-btn"
           id="btnToggleWelcomeEdit"
           aria-pressed="false"
           title="Editar perfiles"
@@ -91,57 +200,62 @@
       </div>
     </header>
 
-    <main class="welcome-container">
-      <div class="welcome-hero-col">
-        <div class="welcome-header">
-          <h1 class="welcome-title">¿Quién gestiona hoy?</h1>
-          <div class="welcome-slash-bar" aria-hidden="true">
-            <span class="welcome-slash-primary"></span>
-            <span class="welcome-slash-accent"></span>
+    <main class="welcome-stage">
+      <div class="welcome-rail">
+        <div class="welcome-masthead" id="welcomeMasthead">
+          <span class="welcome-corner-sticker" aria-hidden="true"></span>
+          <span class="welcome-kicker">ÑIQUEN SANDOVAL</span>
+          <h1 class="welcome-title" id="welcomeMastheadTitle">EXPEDIENTES</h1>
+          <div class="welcome-meta-row">
+            <span>¿QUIÉN GESTIONA HOY?</span>
+            <span class="welcome-total-count" id="welcomeTotalCount">0 expedientes activos</span>
           </div>
-          <span class="welcome-footer-meta" id="welcomeTotalCount">0 expedientes activos</span>
         </div>
-        <div class="welcome-skull-stage" aria-hidden="true">
-          <svg class="welcome-skull-svg" id="welcomeSkullArt" viewBox="0 0 120 120" shape-rendering="crispEdges">
-            <!-- Outer Sticker Cut -->
-            <polygon points="36,8 84,8 100,24 104,64 88,80 84,108 36,108 32,80 16,64 20,24" fill="#F5F5F5" stroke="#050505" stroke-width="4"/>
-            <!-- Halftone Crown Blocks -->
-            <rect x="40" y="14" width="6" height="6" fill="#050505"/>
-            <rect x="52" y="14" width="6" height="6" fill="#050505"/>
-            <rect x="64" y="14" width="6" height="6" fill="#050505"/>
-            <rect x="76" y="14" width="6" height="6" fill="#050505"/>
-            <rect x="28" y="24" width="6" height="6" fill="#1A2BFF"/>
-            <rect x="86" y="24" width="6" height="6" fill="#FFE600"/>
-            <!-- Eye Sockets (Asymmetric DedSec glitch) -->
-            <rect x="28" y="38" width="24" height="20" fill="#050505"/>
-            <rect x="34" y="44" width="12" height="8" fill="#1A2BFF"/>
-            <rect x="40" y="42" width="4" height="4" fill="#F5F5F5"/>
-            <rect x="68" y="40" width="24" height="18" fill="#050505"/>
-            <rect x="74" y="46" width="12" height="8" fill="#FFE600"/>
-            <rect x="76" y="44" width="4" height="4" fill="#050505"/>
-            <!-- Nose Cut -->
-            <polygon points="60,58 54,74 66,74" fill="#050505"/>
-            <!-- Cheek Cuts -->
-            <rect x="22" y="64" width="12" height="4" fill="#1A2BFF"/>
-            <rect x="86" y="64" width="12" height="4" fill="#FF1E6E"/>
-            <!-- Jaw & Teeth -->
-            <rect x="36" y="82" width="48" height="4" fill="#050505"/>
-            <rect x="42" y="86" width="6" height="18" fill="#050505"/>
-            <rect x="53" y="86" width="6" height="18" fill="#050505"/>
-            <rect x="64" y="86" width="6" height="18" fill="#050505"/>
-            <rect x="75" y="86" width="6" height="18" fill="#050505"/>
-          </svg>
-        </div>
+        <section class="personas-menu" id="personasGrid" aria-label="Perfiles"></section>
       </div>
-      <div class="welcome-menu-col">
-        <section class="personas-grid" id="personasGrid" aria-label="Perfiles"></section>
+
+      <div class="welcome-artwork-col">
+        <div class="welcome-ascii-frame">
+          <pre class="dedsec-ascii-skull" id="welcomeAsciiSkull" aria-hidden="true">               @@@@@@@@@@@@@@@@               
+           @@@@@@@@@@@@@@@@@@@@@@@@           
+        @@@@@@@%%%%%%%%%%%%%%%%@@@@@@@        
+      @@@@@@%%%%##############%%%%@@@@@@      
+     @@@@@%%%####************####%%%@@@@@     
+    @@@@@%%###***++++++++++++***###%%@@@@@    
+   @@@@@%%###**++*++++++++++*++**###%%@@@@@   
+   @@@@@%##*        %@@@@%        *##%@@@@@   
+  @@@@@@%#*          %@@%          *#%@@@@@@  
+  @@@@@@%*     ##    %@@%    ##     *%@@@@@@  
+  @@@@@@%*           %@@%           *%@@@@@@  
+  @@@@@@%#*         %@@@@%         *#%@@@@@@  
+   @@@@@@%##**+     @@@@@@     +**##%@@@@@@   
+   @@@@@@@%%##*+    @@  @@    +*##%%@@@@@@@   
+    @@@@@@@%%##*   @@    @@   *##%%@@@@@@@    
+     @@@@@@@%%#*+   +@@@@+   +*#%%@@@@@@@     
+      @@@@@@@%%##**++*++*++**##%%@@@@@@@      
+       @@@@@@%%#####******#####%%@@@@@@       
+        @@@@%%*                *%%@@@@        
+        @@@@%%*  ##  ####  ##  *%%@@@@        
+         @@@%%*  ##  ####  ##  *%%@@@         
+         @@@%%*  ##  ####  ##  *%%@@@         
+          @@%%*  ##  ####  ##  *%%@@          
+           @%%*                *%%@           
+            %%#*+============+*#%%            
+             %%%##############%%%             
+               @@@@@@@@@@@@@@@@               </pre>
+          <div class="welcome-ascii-caption">
+            <span>SISTEMA JUDICIAL</span>
+            <span class="welcome-ascii-badge">MODO LOCAL</span>
+          </div>
+        </div>
       </div>
     </main>
 
-    <footer class="welcome-cloud-bar" style="justify-content: flex-end;">
+    <footer class="welcome-footer">
+      <span>ESTUDIO JURÍDICO ÑIQUEN SANDOVAL</span>
       <button
         type="button"
-        class="cloud-pill cloud-pill-action cloud-pill-admin"
+        class="welcome-admin-link"
         id="btnOpenAdminWelcome"
         title="Administrador"
         aria-label="Administrador"
@@ -383,21 +497,25 @@
           <div class="mobile-cards" id="mobileCards"></div>
           <div class="empty-state hidden" id="emptyState">
             <div class="empty-icon" aria-hidden="true">
-              <svg class="empty-skull-svg" id="emptySkullSvg" viewBox="0 0 64 64" shape-rendering="crispEdges">
-                <rect x="18" y="8" width="28" height="4" fill="#F5F5F5"/>
-                <rect x="14" y="12" width="36" height="4" fill="#F5F5F5"/>
-                <rect x="10" y="16" width="44" height="18" fill="#F5F5F5"/>
-                <rect x="14" y="34" width="36" height="6" fill="#F5F5F5"/>
-                <rect x="18" y="40" width="28" height="14" fill="#F5F5F5"/>
-                <rect x="16" y="20" width="12" height="9" fill="#050505"/>
-                <rect x="20" y="22" width="4" height="5" fill="#1A2BFF"/>
-                <rect x="36" y="20" width="12" height="9" fill="#050505"/>
-                <rect x="40" y="22" width="4" height="5" fill="#FFE600"/>
-                <rect x="30" y="31" width="4" height="7" fill="#050505"/>
-                <rect x="22" y="44" width="3" height="10" fill="#050505"/>
-                <rect x="28" y="44" width="3" height="10" fill="#050505"/>
-                <rect x="33" y="44" width="3" height="10" fill="#050505"/>
-                <rect x="39" y="44" width="3" height="10" fill="#050505"/>
+              <svg class="empty-skull-svg" id="emptySkullSvg" viewBox="0 0 24 24" shape-rendering="crispEdges">
+                <rect width="24" height="24" fill="#000000"/>
+                <rect x="8" y="3" width="8" height="1" fill="#FFFFFF"/>
+                <rect x="6" y="4" width="12" height="1" fill="#FFFFFF"/>
+                <rect x="5" y="5" width="14" height="1" fill="#FFFFFF"/>
+                <rect x="4" y="6" width="16" height="6" fill="#FFFFFF"/>
+                <rect x="5" y="12" width="14" height="3" fill="#FFFFFF"/>
+                <rect x="7" y="15" width="10" height="4" fill="#FFFFFF"/>
+                <rect x="6" y="8" width="4" height="4" fill="#000000"/>
+                <rect x="14" y="8" width="4" height="4" fill="#000000"/>
+                <rect x="7" y="9" width="2" height="2" fill="#FFFFFF"/>
+                <rect x="15" y="9" width="2" height="2" fill="#FFFFFF"/>
+                <rect x="11" y="12" width="2" height="2" fill="#000000"/>
+                <rect x="10" y="13" width="4" height="1" fill="#000000"/>
+                <rect x="8" y="17" width="1" height="3" fill="#000000"/>
+                <rect x="10" y="17" width="1" height="3" fill="#000000"/>
+                <rect x="13" y="17" width="1" height="3" fill="#000000"/>
+                <rect x="15" y="17" width="1" height="3" fill="#000000"/>
+                <rect x="20" y="2" width="2" height="2" fill="#1A2BFF"/>
               </svg>
             </div>
             <h3 id="emptyStateTitle">Sin expedientes</h3>

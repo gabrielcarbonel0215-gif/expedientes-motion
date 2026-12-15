@@ -301,10 +301,10 @@
   }
 
   .ai-fab {
-    right: 14px;
-    bottom: calc(84px + var(--safe-bottom));
-    width: 46px;
-    height: 46px;
+    right: 12px;
+    bottom: calc(82px + var(--safe-bottom));
+    width: 42px;
+    height: 42px;
   }
 
   /* Native Mobile Swipe-Down Bottom Sheets */
@@ -387,7 +387,7 @@
     border-bottom: none;
     border-top: 3px solid var(--accent);
     box-shadow: none;
-    padding-bottom: var(--safe-bottom);
+    padding-bottom: calc(16px + var(--safe-bottom));
   }
 
   .doc-viewer-modal {
