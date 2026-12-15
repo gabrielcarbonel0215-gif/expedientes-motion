@@ -38,7 +38,8 @@ export function syncThemeColorMeta(view = activeViewKind) {
   const meta = document.getElementById('metaThemeColor');
   if (!meta) return;
   const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
-  meta.setAttribute('content', isDark ? '#050505' : '#F4F4F0');
+  const darkHex = activeViewKind === 'welcome' ? '#000000' : '#0A0A0C';
+  meta.setAttribute('content', isDark ? darkHex : '#F4F4F0');
 }
 
 export function getSavedTheme() {
@@ -137,12 +138,84 @@ export function setupWorkspaceHeaderObserver() {
   }
 }
 
-/* ---------------- DedSec Boot / Cut Transitions (< 400ms) ---------------- */
+/* ---------------- Kinetic Scramble & Tape-Strip Reveals ---------------- */
+const SCRAMBLE_CHARS = '#X0/_*+=';
+const scrambleRafMap = new WeakMap();
+
+export function scrambleText(el, finalText, { duration = 240 } = {}) {
+  if (!el) return;
+  const target = String(finalText ?? '');
+  const prevTimer = scrambleRafMap.get(el);
+  if (prevTimer) clearTimeout(prevTimer);
+
+  if (prefersReducedMotion() || !target) {
+    el.textContent = target;
+    return;
+  }
+
+  const totalSteps = Math.max(5, Math.min(8, Math.round(duration / 32)));
+  const stepMs = Math.max(24, Math.floor(duration / totalSteps));
+  let step = 0;
+
+  const tick = () => {
+    step += 1;
+    if (step >= totalSteps) {
+      el.textContent = target;
+      scrambleRafMap.delete(el);
+      return;
+    }
+
+    const lockedCount = Math.floor((step / totalSteps) * target.length);
+    let out = '';
+    for (let i = 0; i < target.length; i += 1) {
+      const ch = target[i];
+      if (i < lockedCount || ch === ' ') {
+        out += ch;
+      } else {
+        out += SCRAMBLE_CHARS[(i + step * 3) % SCRAMBLE_CHARS.length];
+      }
+    }
+    el.textContent = out;
+    scrambleRafMap.set(el, setTimeout(tick, stepMs));
+  };
+
+  scrambleRafMap.set(el, setTimeout(tick, 10));
+}
+
+export function playTapeStripReveal(elements, { staggerMs = 35, durationMs = 180 } = {}) {
+  if (!elements || prefersReducedMotion()) return;
+  const list = Array.from(elements).slice(0, 10);
+  list.forEach((el, idx) => {
+    if (!el || typeof el.animate !== 'function') return;
+    el.animate(
+      [
+        { opacity: 0, transform: 'translate3d(-16px, 0, 0)' },
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+      ],
+      {
+        duration: durationMs,
+        delay: idx * staggerMs,
+        easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+        fill: 'backwards'
+      }
+    );
+  });
+}
+
+export function triggerChromaticFlash(el) {
+  if (!el || prefersReducedMotion()) return;
+  el.classList.remove('is-chromatic-hit');
+  void el.offsetWidth;
+  el.classList.add('is-chromatic-hit');
+  setTimeout(() => el.classList.remove('is-chromatic-hit'), 65);
+}
+
+/* ---------------- DedSec Boot / Cut Transitions (<= 420ms) ---------------- */
 export function playBootCut({ label = '// EXPEDIENTES', onMidpoint = null } = {}) {
   const token = ++bootCutToken;
   const overlay = document.getElementById('dedsecBootOverlay');
   const labelEl = document.getElementById('bootLabel');
-  const barFill = document.getElementById('bootBarFill');
+  const blocks = document.querySelectorAll('#bootBlocks .boot-block');
 
   if (!overlay || prefersReducedMotion()) {
     onMidpoint?.();
@@ -151,47 +224,50 @@ export function playBootCut({ label = '// EXPEDIENTES', onMidpoint = null } = {}
   }
 
   if (labelEl) labelEl.textContent = label;
+  overlay.style.transform = 'scaleX(1)';
+  overlay.style.opacity = '1';
   overlay.classList.remove('hidden');
 
-  if (barFill) {
-    barFill.classList.remove('is-running');
-    void barFill.offsetWidth;
-    barFill.classList.add('is-running');
-  }
+  blocks.forEach((blk) => blk.classList.remove('is-on', 'is-accent'));
+  blocks.forEach((blk, idx) => {
+    setTimeout(() => {
+      if (token !== bootCutToken) return;
+      blk.classList.add('is-on');
+      if (idx >= blocks.length - 2) blk.classList.add('is-accent');
+    }, idx * 24);
+  });
 
   if (typeof overlay.animate === 'function') {
     overlay.animate(
       [
-        { opacity: 0.92, transform: 'translate3d(-4%, 0, 0)' },
+        { opacity: 0.9, transform: 'translate3d(-2%, 0, 0)' },
         { opacity: 1, transform: 'translate3d(0, 0, 0)' }
       ],
-      { duration: 90, easing: 'steps(3, end)', fill: 'forwards' }
+      { duration: 75, easing: 'steps(2, end)' }
     );
   }
 
   setTimeout(() => {
     if (token !== bootCutToken) return;
     onMidpoint?.();
-  }, 85);
+  }, 95);
 
   setTimeout(() => {
     if (token !== bootCutToken) return;
     if (typeof overlay.animate === 'function') {
       const exitAnim = overlay.animate(
         [
-          { transform: 'translate3d(0, 0, 0)', opacity: 1 },
-          { transform: 'translate3d(100%, 0, 0)', opacity: 0.9 }
+          { transform: 'scaleX(1)', opacity: 1 },
+          { transform: 'scaleX(0)', opacity: 0.92 }
         ],
-        { duration: 140, easing: 'steps(4, end)' }
+        { duration: 140, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
       );
       exitAnim.onfinish = () => {
         if (token !== bootCutToken) return;
         overlay.classList.add('hidden');
-        barFill?.classList.remove('is-running');
       };
     } else {
       overlay.classList.add('hidden');
-      barFill?.classList.remove('is-running');
     }
   }, 240);
 
@@ -199,7 +275,6 @@ export function playBootCut({ label = '// EXPEDIENTES', onMidpoint = null } = {}
   setTimeout(() => {
     if (token !== bootCutToken) return;
     overlay.classList.add('hidden');
-    barFill?.classList.remove('is-running');
   }, 460);
 }
 
@@ -225,12 +300,22 @@ export function playWelcomeEntrance() {
   disconnectWorkspaceObservers();
   syncThemeColorMeta('welcome');
   refreshIcons();
+  const titleEl = document.getElementById('welcomeMastheadTitle');
+  if (titleEl) scrambleText(titleEl, 'EXPEDIENTES', { duration: 240 });
+  playTapeStripReveal(document.querySelectorAll('#personasGrid .persona-card'), {
+    staggerMs: 35,
+    durationMs: 180
+  });
 }
 
 export function playWorkspaceEntrance() {
   syncThemeColorMeta('workspace');
   refreshIcons();
   setupWorkspaceHeaderObserver();
+  playTapeStripReveal(
+    document.querySelectorAll('.kpi-card, .toolbar .toolbar-group, .sidebar-nav .sidebar-btn'),
+    { staggerMs: 30, durationMs: 180 }
+  );
 }
 
 /* ---------------- Stepped Digital KPI Counter (Zero GSAP) ---------------- */
@@ -280,6 +365,10 @@ export function updateSlidingIndicator(containerSelector) {
     indicatorRafMap.delete(container);
     if (!container.isConnected || container.offsetParent === null) return;
 
+    if (window.getComputedStyle(container).position === 'static') {
+      container.style.position = 'relative';
+    }
+
     let indicator = container.querySelector('.sliding-indicator');
     if (!indicator) {
       indicator = document.createElement('span');
@@ -299,7 +388,7 @@ export function updateSlidingIndicator(containerSelector) {
     const left = active.offsetLeft;
     indicator.style.opacity = '1';
     indicator.style.width = `${width}px`;
-    indicator.style.transform = `translateX(${left}px)`;
+    indicator.style.transform = `translate3d(${left}px, 0, 0)`;
   });
 
   indicatorRafMap.set(container, rafId);
@@ -359,4 +448,16 @@ export function spawnCopyBurst(anchorEl, label = 'Copiado') {
 export function initMotionEngine() {
   refreshIcons();
   initThemeToggle();
+
+  if (typeof document !== 'undefined' && !document.documentElement.dataset.chromaticBound) {
+    document.documentElement.dataset.chromaticBound = '1';
+    document.addEventListener(
+      'pointerdown',
+      (e) => {
+        const hit = e.target?.closest?.('.persona-card, .btn-primary, .sidebar-btn, .android-nav-btn');
+        if (hit) triggerChromaticFlash(hit);
+      },
+      { passive: true }
+    );
+  }
 }

@@ -239,8 +239,8 @@ export function renderPersonasGrid(personas, allExpedientes) {
             <div class="persona-name-row">
               <h2 class="persona-name">${escapeHtml(p.nombre)}</h2>
             </div>
-            <span class="persona-count-pill">${label}</span>
           </div>
+          <span class="persona-count-pill">${label}</span>
         </article>
       `;
     })

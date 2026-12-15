@@ -30,6 +30,7 @@ import {
   playWorkspaceEntrance,
   refreshIcons,
   runViewTransition,
+  scrambleText,
   spawnCopyBurst,
   syncThemeColorMeta,
   updateSlidingIndicator
@@ -133,6 +134,7 @@ import { bindImportBackupEvents, closeClearModal, closeDuplicatesModal, closeImp
 import { bindExpedienteModalEvents, closeExpedienteModal, openCreateModal, openEditModal } from './expediente-modal.js';
 
 let hasPlayedWelcomeIntro = false;
+let lastScrambledTitle = '';
 
 function refreshWorkspace() {
   if (!state.activePersonaId) return;
@@ -147,7 +149,12 @@ function refreshWorkspace() {
     : state.especialidad === 'Todas'
       ? 'Todas'
       : state.especialidad;
-  workspaceTitle.textContent = nextTitle;
+  if (nextTitle !== lastScrambledTitle) {
+    lastScrambledTitle = nextTitle;
+    scrambleText(workspaceTitle, nextTitle, { duration: 240 });
+  } else {
+    workspaceTitle.textContent = nextTitle;
+  }
   const compactTitleEl = document.getElementById('topbarCompactTitle');
   if (compactTitleEl) compactTitleEl.textContent = nextTitle;
   workspaceSubtitle.textContent = persona
@@ -389,6 +396,7 @@ function returnToWelcome({ skipHistory = false, replaceHistory = false } = {}) {
   closeSidebarMobile();
   closeAiPanel();
 
+  lastScrambledTitle = '';
   state.activePersonaId = null;
   state.editorMode = false;
   clearEditorUnlockedSession();
